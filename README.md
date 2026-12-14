@@ -5,7 +5,7 @@ Coach IA qui analyse des replays de jeu de voiture-football et compare ta façon
 ## Avancement
 - [x] 0. Installation
 - [x] 1. Récupérer les replays via l'API [ballchasing.com](https://ballchasing.com/doc/api)
-- [ ] 2. Calculer les stats avec pandas
+- [x] 2. Calculer les stats avec pandas
 - [ ] 3. Graphiques de progression
 - [ ] 4. Comparaison au rang / aux pros
 - [ ] 5. Conseils automatiques
@@ -18,4 +18,5 @@ python -m venv .venv
 pip install -r requirements.txt
 copy .env.example .env          # puis mets ta clé API ballchasing dedans
 python main.py                  # télécharge les replays dans data/raw/
+python stats.py                 # calcule les stats -> data/stats.csv
 ```
