@@ -7,7 +7,7 @@ Coach IA qui analyse des replays de jeu de voiture-football et compare ta façon
 - [x] 1. Récupérer les replays via l'API [ballchasing.com](https://ballchasing.com/doc/api)
 - [x] 2. Calculer les stats avec pandas
 - [x] 3. Graphiques de progression
-- [ ] 4. Comparaison au rang / aux pros
+- [x] 4. Comparaison au rang / aux pros
 - [ ] 5. Conseils automatiques
 - [ ] 6. App web
 
@@ -17,11 +17,13 @@ python -m venv .venv
 .venv\Scripts\activate          # Windows
 pip install -r requirements.txt
 copy .env.example .env          # puis mets ta clé API ballchasing dedans
-python main.py                  # télécharge les replays dans data/raw/
+python main.py                  # télécharge tes replays + des replays de référence (rangs, pros) dans data/raw/
 python stats.py                 # calcule les stats -> data/stats.csv
 python graphiques.py            # crée les graphiques -> docs/img/
+python comparaison.py           # te situe par rapport aux rangs et à un pro
 ```
 
 ## Aperçu
+![Comparaison aux rangs et à un pro](docs/img/comparaison.png)
 ![Progression d'un joueur match après match](docs/img/progression.png)
 ![Moyennes en victoire vs en défaite](docs/img/victoire_defaite.png)

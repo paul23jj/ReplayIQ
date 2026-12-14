@@ -8,13 +8,16 @@ import pandas as pd
 
 # 1. Une ligne par joueur et par replay
 lignes = []
-for fichier in Path("data/raw").glob("*.json"):
+for fichier in Path("data/raw").glob("*/*.json"):  # data/raw/<groupe>/<replay>.json
     replay = json.loads(fichier.read_text(encoding="utf-8"))
+    pros = replay.get("joueurs_pros", [])
     buts = {c: replay[c]["stats"]["core"]["goals"] for c in ("blue", "orange")}
     for couleur, adverse in (("blue", "orange"), ("orange", "blue")):
         for joueur in replay[couleur]["players"]:
             lignes.append({
                 "replay": replay["id"],
+                "groupe": fichier.parent.name,  # nom du sous-dossier : moi, pros, 1-or...
+                "pro": joueur["name"] in pros,
                 "date": replay["date"],
                 "joueur": joueur["name"],
                 "equipe": couleur,
