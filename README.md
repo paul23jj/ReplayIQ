@@ -8,7 +8,7 @@ Coach IA qui analyse des replays de jeu de voiture-football et compare ta façon
 - [x] 2. Calculer les stats avec pandas
 - [x] 3. Graphiques de progression
 - [x] 4. Comparaison au rang / aux pros
-- [ ] 5. Conseils automatiques
+- [x] 5. Conseils automatiques
 - [ ] 6. App web
 
 ## Lancer le projet
@@ -21,6 +21,7 @@ python main.py                  # télécharge tes replays + des replays de réf
 python stats.py                 # calcule les stats -> data/stats.csv
 python graphiques.py            # crée les graphiques -> docs/img/
 python comparaison.py           # te situe par rapport aux rangs et à un pro
+python conseils.py              # tes 3 priorités, avec conseil et tuto
 ```
 
 ## Aperçu
