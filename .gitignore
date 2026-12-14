@@ -7,8 +7,8 @@
 # Configuration de PyCharm
 .idea/
 
-# Données téléchargées (replays) et calculées (stats.csv)
-data/
+# Replays bruts téléchargés (lourds). stats.csv, lui, est publié : l'app en ligne en a besoin
+data/raw/
 
 # Fichiers compilés générés automatiquement par Python
 __pycache__/
