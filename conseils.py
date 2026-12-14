@@ -1,9 +1,8 @@
 # ReplayIQ - Étape 5 : conseils automatiques
 # Lancer : python conseils.py   (après main.py puis stats.py)
+# La fonction priorites() est aussi utilisée par app.py.
 
-# Importer comparaison.py exécute tout le fichier : tableau, graphique, et surtout les profils qu'on réutilise ici.
-# shortcut: import qui relance la comparaison à chaque fois ; à ranger dans des fonctions quand on fera l'app web (étape 6)
-from comparaison import JOUEUR, STATS, pro, profil_moi, profil_pro, profil_rangs
+from comparaison import JOUEUR, PRO, STATS, charger, profil_de, profil_des_rangs
 
 # Pour chaque stat : le conseil de jeu et le tuto de mécanique à suivre (future bibliothèque de tutos)
 CONSEILS = {
@@ -30,28 +29,39 @@ CONSEILS = {
 }
 assert CONSEILS.keys() == STATS.keys(), "Chaque stat suivie doit avoir son conseil"
 
-# 1. Pour chaque stat : la cible = la moyenne du rang juste au-dessus (ou le pro si tu dépasses déjà le dernier rang)
-rangs = list(profil_rangs.index)  # du plus bas au plus haut : Or ... Grand Champion
-priorites = []
-for col in STATS:
-    au_dessus = [r for r in rangs if profil_rangs.loc[r, col] > profil_moi[col]]
-    cible_nom, cible = (au_dessus[0], profil_rangs.loc[au_dessus[0], col]) if au_dessus else (pro, profil_pro[col])
-    # shortcut: manque en %, qui gonfle les petites stats (1,5 vs 2,5 = 40 %) ; à remplacer par un écart en "nombre de rangs" avec plus de données
-    manque = (cible - profil_moi[col]) / cible * 100
-    priorites.append((manque, col, cible_nom, cible))
 
-# 2. Les plus gros manques d'abord
-priorites.sort(reverse=True)
+def priorites(profil_rangs, profil_moi, profil_pro, pro, nombre=3):
+    """Les stats à travailler en premier, du plus gros manque au plus petit."""
+    rangs = list(profil_rangs.index)  # du plus bas au plus haut : Or ... Grand Champion
+    resultat = []
+    for col in STATS:
+        # La cible = la moyenne du rang juste au-dessus (ou le pro si tu dépasses déjà le dernier rang)
+        au_dessus = [r for r in rangs if profil_rangs.loc[r, col] > profil_moi[col]]
+        cible_nom, cible = (au_dessus[0], profil_rangs.loc[au_dessus[0], col]) if au_dessus else (pro, profil_pro[col])
+        # shortcut: manque en %, qui gonfle les petites stats (1,5 vs 2,5 = 40 %) ; à remplacer par un écart en "nombre de rangs" avec plus de données
+        manque = (cible - profil_moi[col]) / cible * 100
+        conseil, tuto = CONSEILS[col]
+        resultat.append({"stat": STATS[col], "toi": profil_moi[col], "objectif": cible, "niveau": cible_nom,
+                         "manque": manque, "conseil": conseil, "tuto": tuto})
+    return sorted(resultat, key=lambda p: p["manque"], reverse=True)[:nombre]
 
-print(f"\n=== Conseils pour {JOUEUR} ===")
-for numero, (manque, col, cible_nom, cible) in enumerate(priorites[:3], start=1):
-    conseil, tuto = CONSEILS[col]
-    print(f"\n{numero}. {STATS[col]} : {profil_moi[col]:.1f}, objectif {cible:.1f} (niveau {cible_nom}, il te manque {manque:.0f} %)")
-    print(f"   👉 {conseil}")
-    print(f"   🎓 Tuto : {tuto}")
 
-# 3. Le style du pro : là où tu en es le plus loin, en une phrase
-ecarts = {col: (profil_pro[col] - profil_moi[col]) / profil_pro[col] for col in STATS}
-plus_loin = max(ecarts, key=ecarts.get)
-print(f"\n🎯 Pour jouer comme {pro} : sa plus grosse différence avec toi, c'est « {STATS[plus_loin]} » "
-      f"({profil_pro[plus_loin]:.1f} contre {profil_moi[plus_loin]:.1f}).")
+if __name__ == "__main__":
+    df, rangs, pros = charger()
+    pro = PRO or pros["joueur"].value_counts().index[0]
+    joueur = JOUEUR if JOUEUR in set(df["joueur"]) else rangs["joueur"].value_counts().index[0]  # sinon démo
+
+    profil_moi, profil_pro = profil_de(df, joueur), profil_de(pros, pro)
+
+    print(f"=== Conseils pour {joueur} (pro de référence : {pro}) ===")
+    for numero, p in enumerate(priorites(profil_des_rangs(rangs), profil_moi, profil_pro, pro), start=1):
+        print(f"\n{numero}. {p['stat']} : {p['toi']:.1f}, objectif {p['objectif']:.1f} "
+              f"(niveau {p['niveau']}, il te manque {p['manque']:.0f} %)")
+        print(f"   👉 {p['conseil']}")
+        print(f"   🎓 Tuto : {p['tuto']}")
+
+    # Le style du pro : là où tu en es le plus loin, en une phrase
+    ecarts = {col: (profil_pro[col] - profil_moi[col]) / profil_pro[col] for col in STATS}
+    plus_loin = max(ecarts, key=ecarts.get)
+    print(f"\n🎯 Pour jouer comme {pro} : sa plus grosse différence avec toi, c'est « {STATS[plus_loin]} » "
+          f"({profil_pro[plus_loin]:.1f} contre {profil_moi[plus_loin]:.1f}).")

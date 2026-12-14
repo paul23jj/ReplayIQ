@@ -15,7 +15,7 @@ Coach IA pour Rocket League : analyse les replays d'un joueur et génère des co
 3. Graphiques de progression  ✅ (graphiques.py → docs/img/)
 4. Comparaison au rang / aux pros  ✅ (comparaison.py ; main.py télécharge les groupes de référence)
 5. Conseils automatiques  ✅ (conseils.py, règles par stat)
-6. App web  ← prochaine étape
+6. App web  ✅ (app.py, Streamlit) - suite possible : mise en ligne, plus de données, tutos
 
 ## Règles de travail
 - Petites étapes, code commenté en français.

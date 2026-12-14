@@ -5,6 +5,7 @@
 
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -58,6 +59,11 @@ for groupe, filtres in GROUPES.items():
     dossier = DOSSIER / groupe
     dossier.mkdir(parents=True, exist_ok=True)
     for r in replays:
+        # Sécurité : l'id sert de nom de fichier. On n'accepte qu'un vrai UUID, sinon un id
+        # comme "../../x" pourrait écrire un fichier en dehors de data/raw.
+        if not re.fullmatch(r"[0-9a-f-]{36}", r["id"]):
+            print(f"  ✗ id de replay bizarre, ignoré : {r['id']!r}")
+            continue
         fichier = dossier / f"{r['id']}.json"
         if fichier.exists():  # déjà téléchargé : on ne refait pas l'appel
             continue
@@ -67,7 +73,10 @@ for groupe, filtres in GROUPES.items():
         # Le détail ne dit pas qui est pro, la liste oui : on recopie l'info
         replay["joueurs_pros"] = [p["name"] for c in ("blue", "orange") for p in r[c].get("players", []) if p.get("pro")]
         fichier.write_text(json.dumps(replay, indent=2), encoding="utf-8")
-        print(f"  ✓ {r.get('replay_title', r['id'])}")
+        # Sécurité : le titre est choisi par l'uploader ; on retire les caractères invisibles
+        # (codes de contrôle) qui pourraient brouiller le terminal
+        titre = "".join(c for c in r.get("replay_title", r["id"]) if c.isprintable())
+        print(f"  ✓ {titre}")
         # shortcut: pause fixe pour respecter la limite gratuite (~2 appels/s), à remplacer par une gestion du code 429 si on télécharge en masse
         time.sleep(0.6)
 

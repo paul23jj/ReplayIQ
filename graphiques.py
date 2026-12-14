@@ -6,7 +6,11 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
 
-JOUEUR = None          # mets ton pseudo ici ; None = le joueur le plus présent dans les replays
+# Sécurité : les pseudos viennent d'inconnus (ballchasing). Sans ça, un pseudo comme "$\x$"
+# est lu comme une formule de maths et fait planter le graphique.
+plt.rcParams["text.parse_math"] = False
+
+JOUEUR = None         # mets ton pseudo ici ; None = le joueur le plus présent dans les replays
 DOSSIER = Path("docs/img")
 BLEU, ORANGE = "#257de0", "#f47230"   # couleurs testées lisibles pour les daltoniens
 TEXTE, GRIS = "#191919", "#666666"

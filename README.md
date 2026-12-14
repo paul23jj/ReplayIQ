@@ -9,7 +9,7 @@ Coach IA qui analyse des replays de jeu de voiture-football et compare ta façon
 - [x] 3. Graphiques de progression
 - [x] 4. Comparaison au rang / aux pros
 - [x] 5. Conseils automatiques
-- [ ] 6. App web
+- [x] 6. App web (Streamlit)
 
 ## Lancer le projet
 ```bash
@@ -22,6 +22,7 @@ python stats.py                 # calcule les stats -> data/stats.csv
 python graphiques.py            # crée les graphiques -> docs/img/
 python comparaison.py           # te situe par rapport aux rangs et à un pro
 python conseils.py              # tes 3 priorités, avec conseil et tuto
+streamlit run app.py            # l'app web : tout ça dans ton navigateur
 ```
 
 ## Aperçu
