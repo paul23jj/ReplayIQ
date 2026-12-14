@@ -1,0 +1,11 @@
+# Thème de l'app : mêmes couleurs que les graphiques (orange = pro, bleu = toi)
+[theme]
+base = "light"
+primaryColor = "#f47230"
+backgroundColor = "#fbfaf7"
+secondaryBackgroundColor = "#f0ede6"
+textColor = "#191919"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"  # cache le menu développeur de Streamlit pour les visiteurs

@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 
 API = "https://ballchasing.com/api"
 DOSSIER = Path("data/raw")  # un sous-dossier par groupe (ignoré par Git)
-NB_REPLAYS = 10             # combien de replays récents par groupe
+NB_REPLAYS = 200            # combien de replays récents par groupe (200 = le max d'une page de l'API)
 
 # Chaque groupe = un dossier + les filtres de recherche ballchasing
 CLASSE = {"playlist": "ranked-standard"}  # 3v3 classé partout, pour comparer ce qui est comparable
@@ -39,6 +39,19 @@ if not cle or cle == "ta_cle_ici":
 session = requests.Session()
 session.headers["Authorization"] = cle
 
+
+def appel(url, **params):
+    """GET sur l'API. Si on va trop vite (code 429), on attend et on réessaie au lieu de planter."""
+    while True:
+        r = session.get(url, params=params)
+        if r.status_code != 429:
+            r.raise_for_status()  # stoppe le script si une autre erreur arrive
+            return r.json()
+        attente = int(r.headers.get("Retry-After", 60))
+        print(f"  … limite de l'API atteinte, pause de {attente} s")
+        time.sleep(attente)
+
+
 # 2. Ping : vérifie que la clé marche et dit à qui elle appartient
 reponse = session.get(API + "/")
 if reponse.status_code == 401:
@@ -49,9 +62,7 @@ print(f"Connecté en tant que {moi['name']} ({moi['type']})")
 
 # 3. Pour chaque groupe : chercher les replays, puis télécharger le détail de chacun
 for groupe, filtres in GROUPES.items():
-    liste = session.get(API + "/replays", params={**filtres, "count": NB_REPLAYS, "sort-by": "replay-date"})
-    liste.raise_for_status()
-    replays = liste.json()["list"]
+    replays = appel(API + "/replays", **filtres, count=NB_REPLAYS, **{"sort-by": "replay-date"})["list"]
     print(f"\n[{groupe}] {len(replays)} replays")
     if not replays and groupe == "moi":
         print("  Aucun replay à toi sur ballchasing : sauvegarde et upload tes parties (voir docs/reprise)")
@@ -67,9 +78,7 @@ for groupe, filtres in GROUPES.items():
         fichier = dossier / f"{r['id']}.json"
         if fichier.exists():  # déjà téléchargé : on ne refait pas l'appel
             continue
-        detail = session.get(f"{API}/replays/{r['id']}")
-        detail.raise_for_status()
-        replay = detail.json()
+        replay = appel(f"{API}/replays/{r['id']}")
         # Le détail ne dit pas qui est pro, la liste oui : on recopie l'info
         replay["joueurs_pros"] = [p["name"] for c in ("blue", "orange") for p in r[c].get("players", []) if p.get("pro")]
         fichier.write_text(json.dumps(replay, indent=2), encoding="utf-8")
@@ -77,7 +86,6 @@ for groupe, filtres in GROUPES.items():
         # (codes de contrôle) qui pourraient brouiller le terminal
         titre = "".join(c for c in r.get("replay_title", r["id"]) if c.isprintable())
         print(f"  ✓ {titre}")
-        # shortcut: pause fixe pour respecter la limite gratuite (~2 appels/s), à remplacer par une gestion du code 429 si on télécharge en masse
-        time.sleep(0.6)
+        time.sleep(0.6)  # ~2 appels/s max pour un compte gratuit ; appel() gère le reste (code 429)
 
 print(f"\nTerminé : les replays sont dans {DOSSIER}/<groupe>/")

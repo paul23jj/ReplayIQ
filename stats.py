@@ -14,6 +14,8 @@ for fichier in Path("data/raw").glob("*/*.json"):  # data/raw/<groupe>/<replay>.
     buts = {c: replay[c]["stats"]["core"]["goals"] for c in ("blue", "orange")}
     for couleur, adverse in (("blue", "orange"), ("orange", "blue")):
         for joueur in replay[couleur]["players"]:
+            if "name" not in joueur or "stats" not in joueur:  # joueur sans pseudo ou sans stats (rare) : on saute
+                continue
             lignes.append({
                 "replay": replay["id"],
                 "groupe": fichier.parent.name,  # nom du sous-dossier : moi, pros, 1-or...

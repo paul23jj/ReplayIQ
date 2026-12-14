@@ -11,7 +11,7 @@ import streamlit as st
 from comparaison import JOUEUR, bilan, charger, graphique, niveau_estime, profil_de, profil_des_rangs
 from conseils import priorites
 
-st.set_page_config(page_title="ReplayIQ", page_icon="🎯")
+st.set_page_config(page_title="ReplayIQ", layout="centered")
 
 
 @st.cache_data  # lit le CSV une seule fois, pas à chaque clic
@@ -26,43 +26,64 @@ def texte_brut(txt):
     return re.sub(r"([\\`*_{}\[\]()#+\-.!$:|<>~])", r"\\\1", str(txt))
 
 
+def nombre(x):
+    """1234.5 -> "1 234,5" : les chiffres à la française."""
+    return f"{x:,.1f}".replace(",", " ").replace(".", ",")
+
+
 df, rangs, pros = donnees(Path("data/stats.csv").stat().st_mtime)
 
-st.title("🎯 ReplayIQ")
-st.caption("Ton coach : on compare tes replays à chaque rang et au pro de ton choix.")
+# --- En-tête ---
+st.title("ReplayIQ")
+nb_parties = f"{df['replay'].nunique():,}".replace(",", " ")  # 1200 -> "1 200"
+st.write(f"Ce que font les joueurs de chaque rang, mesuré sur **{nb_parties} parties classées 3v3** "
+         "(Or → Grand Champion, plus des parties de pros). Choisis un joueur, choisis un pro : "
+         "tu vois où il en est et ce qu'il devrait bosser en premier.")
 
 # --- Choix du joueur et du pro (dans la barre de gauche) ---
-# Joueurs proposés : toi si tu as des replays, puis les joueurs vus dans au moins 3 parties classées
 vus = rangs["joueur"].value_counts()
-# (si personne n'a 3 parties, on propose tous les joueurs classés, pour ne jamais avoir une liste vide)
+# Joueurs proposés : le mien si j'ai des replays, puis ceux vus dans au moins 3 parties classées
+# (si personne n'a 3 parties, on propose tout le monde, pour ne jamais avoir une liste vide)
 joueurs = ([JOUEUR] if JOUEUR in set(df["joueur"]) else []) + (list(vus[vus >= 3].index) or list(vus.index))
-joueur = st.sidebar.selectbox("Joueur analysé", joueurs)
-pro = st.sidebar.selectbox("Pro dont tu veux le style", list(pros["joueur"].value_counts().index))
-if JOUEUR not in set(df["joueur"]):
-    st.sidebar.info(f"Pas encore de replays de {JOUEUR} : upload tes parties sur ballchasing.com, "
-                    "puis relance main.py et stats.py.")
+with st.sidebar:
+    st.subheader("Réglages")
+    joueur = st.selectbox("Joueur analysé", joueurs, help="Des joueurs croisés dans les parties classées.")
+    pro = st.selectbox("Le pro à imiter", list(pros["joueur"].value_counts().index),
+                       help="Les conseils visent son style quand tu dépasses déjà tous les rangs.")
+    st.caption("Les données viennent de replays publics sur ballchasing.com.")
 
 profil_rangs, profil_moi, profil_pro = profil_des_rangs(rangs), profil_de(df, joueur), profil_de(pros, pro)
 tableau = bilan(profil_rangs, profil_moi, profil_pro, pro)
 
 # --- 1. Le verdict ---
+st.divider()
 col1, col2 = st.columns(2)
 col1.metric("Niveau estimé", niveau_estime(tableau, profil_rangs))
-col2.metric("Matchs analysés", int((df["joueur"] == joueur).sum()))
+col2.metric("Parties analysées", int((df["joueur"] == joueur).sum()))
 
 # --- 2. Les conseils ---
-st.header("Tes 3 priorités")
+st.subheader("Par quoi commencer")
 for numero, p in enumerate(priorites(profil_rangs, profil_moi, profil_pro, pro), start=1):
     with st.container(border=True):
-        st.subheader(f"{numero}. {p['stat']}")
-        st.write(f"**{p['toi']:.1f}** → objectif **{p['objectif']:.1f}** (niveau {texte_brut(p['niveau'])}, "
-                 f"il te manque {p['manque']:.0f} %)")
-        st.write(f"👉 {p['conseil']}")
-        st.write(f"🎓 Tuto : *{p['tuto']}*")
+        st.markdown(f"**{numero}. {p['stat']}**")
+        # La cible est un rang (la moyenne des Diamant...) ou, au-delà du dernier rang, le pro choisi
+        cible = (f"la moyenne en {p['niveau']}" if p["niveau"] in profil_rangs.index
+                 else f"celle de {texte_brut(p['niveau'])}")
+        st.write(f"{nombre(p['toi'])} en moyenne. Objectif : {nombre(p['objectif'])}, {cible}.")
+        st.progress(min(max(p["toi"] / p["objectif"], 0.0), 1.0))  # barre pleine = objectif atteint
+        st.write(p["conseil"])
+        st.caption(f"À travailler : {p['tuto']}")
 
 # --- 3. Le détail ---
-st.header(f"Toi face aux rangs et à {texte_brut(pro)}")
+st.subheader(f"Stat par stat, face aux rangs et à {texte_brut(pro)}")
+st.caption("Ligne bleue : le joueur. Points gris : la moyenne de chaque rang. Point orange : le pro.")
 fig = graphique(profil_rangs, profil_moi, profil_pro, joueur, pro)
 st.pyplot(fig)
 plt.close(fig)  # sinon chaque clic garde une figure de plus en mémoire
-st.dataframe(tableau)  # la version tableau du graphique, pour lire les valeurs exactes
+with st.expander("Voir les chiffres exacts"):
+    st.dataframe(tableau)
+
+# --- Pied de page ---
+st.divider()
+st.caption("Projet perso d'un étudiant en IA & Data, joueur de RL. Code source : "
+           "[github.com/paul23jj/ReplayIQ](https://github.com/paul23jj/ReplayIQ)")
