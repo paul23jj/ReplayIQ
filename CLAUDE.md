@@ -12,8 +12,8 @@ Coach IA pour Rocket League : analyse les replays d'un joueur et génère des co
 0. Installation (Python, PyCharm, Git, Claude Code, compte ballchasing + clé API, replays)  ✅
 1. Récupérer les replays via l'API ballchasing.com  ✅ (main.py → data/raw/)
 2. Calculer les stats avec pandas  ✅ (stats.py → data/stats.csv)
-3. Graphiques de progression  ← prochaine étape
-4. Comparaison au rang / aux pros
+3. Graphiques de progression  ✅ (graphiques.py → docs/img/)
+4. Comparaison au rang / aux pros  ← prochaine étape
 5. Conseils automatiques
 6. App web
 
