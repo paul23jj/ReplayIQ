@@ -1,0 +1,23 @@
+# ReplayIQ
+Coach IA pour Rocket League : analyse les replays d'un joueur et génère des conseils pour monter en MMR.
+
+## Vision
+- L'IA s'appuie sur des replays de joueurs pros (RLCS, publics sur ballchasing.com) ; le joueur choisit
+  le pro dont le style lui plaît, et les conseils (game sense, prise de décision) suivent ce style.
+- À terme : produit complet et monétisé (freemium), avec une bibliothèque de tutos de mécaniques
+  reliée à l'analyse ("tu rates tes aerials → tuto aerial").
+- Ne pas mettre "Rocket League" dans le nom du produit (marque Epic/Psyonix).
+
+## Feuille de route
+0. Installation (Python, PyCharm, Git, Claude Code, compte ballchasing + clé API, replays)  ✅
+1. Récupérer les replays via l'API ballchasing.com  ✅ (main.py → data/raw/)
+2. Calculer les stats avec pandas  ← prochaine étape
+3. Graphiques de progression
+4. Comparaison au rang / aux pros
+5. Conseils automatiques
+6. App web
+
+## Règles de travail
+- Petites étapes, code commenté en français.
+- À chaque jalon : une fiche de reprise (docs/reprise/) et un brouillon de post LinkedIn.
+- La clé API ballchasing va dans un fichier .env, jamais dans le code ni sur GitHub.

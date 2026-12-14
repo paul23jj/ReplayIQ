@@ -1,0 +1,21 @@
+# ReplayIQ
+
+Coach IA qui analyse des replays de jeu de voiture-football et compare ta façon de jouer à celle des pros, pour t'aider à monter en rang.
+
+## Avancement
+- [x] 0. Installation
+- [x] 1. Récupérer les replays via l'API [ballchasing.com](https://ballchasing.com/doc/api)
+- [ ] 2. Calculer les stats avec pandas
+- [ ] 3. Graphiques de progression
+- [ ] 4. Comparaison au rang / aux pros
+- [ ] 5. Conseils automatiques
+- [ ] 6. App web
+
+## Lancer le projet
+```bash
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+pip install -r requirements.txt
+copy .env.example .env          # puis mets ta clé API ballchasing dedans
+python main.py                  # télécharge les replays dans data/raw/
+```

@@ -1,0 +1,14 @@
+# Environnement virtuel Python (propre à chaque machine)
+.venv/
+
+# Fichier secret contenant la clé API ballchasing
+.env
+
+# Configuration de PyCharm
+.idea/
+
+# Données brutes téléchargées depuis l'API
+data/raw/
+
+# Fichiers compilés générés automatiquement par Python
+__pycache__/
