@@ -3,28 +3,26 @@
 # La fonction priorites() est aussi utilisée par app.py.
 
 from comparaison import JOUEUR, PRO, STATS, charger, profil_de, profil_des_rangs
+from tutos import tutos_pour
 
-# Pour chaque stat : le conseil de jeu et le tuto de mécanique à suivre (future bibliothèque de tutos)
+# Pour chaque stat : le conseil de jeu (les vidéos sont dans tutos.py).
+# Il s'affiche de Or à Grand Champion : on dit quoi faire, sans juger le niveau.
 CONSEILS = {
     "movement.avg_speed": (
-        "Tu joues trop lentement : après chaque touche, repars avec un flip au lieu de rouler, "
-        "et ne freine pas pendant ta rotation.",
-        "Vitesse : flips de vitesse et wavedash",
+        "Gagne en vitesse : après chaque touche, repars avec un flip au lieu de rouler, "
+        "et ne freine pas pendant ta rotation."
     ),
     "movement.percent_supersonic_speed": (
-        "Tu perds ton élan : prends les petits boosts sur ton chemin plutôt que de faire un détour "
-        "vers les gros en coin, et reste supersonique en revenant en défense.",
-        "Trajectoires : ramasser les petits boosts",
+        "Garde ton élan : prends les petits boosts sur ton chemin plutôt que de faire un détour "
+        "vers les gros en coin, et reste supersonique en revenant en défense."
     ),
     "boost.bpm": (
-        "Tu gardes trop ton boost : dépense-le pour arriver le premier sur la balle, "
-        "puis recharge avec les petits boosts.",
-        "Gestion du boost",
+        "Utilise plus ton boost : dépense-le pour arriver le premier sur la balle, "
+        "puis recharge avec les petits boosts."
     ),
     "movement.percent_high_air": (
-        "Tu joues presque toujours au sol : les balles hautes sont gratuites pour l'adversaire. "
-        "Commence à les contester en l'air.",
-        "Aerials : décollage rapide et contrôle en l'air",
+        "Va chercher plus de balles hautes : chaque balle que tu laisses retomber "
+        "donne du temps à l'adversaire."
     ),
 }
 assert CONSEILS.keys() == STATS.keys(), "Chaque stat suivie doit avoir son conseil"
@@ -40,9 +38,8 @@ def priorites(profil_rangs, profil_moi, profil_pro, pro, nombre=3):
         cible_nom, cible = (au_dessus[0], profil_rangs.loc[au_dessus[0], col]) if au_dessus else (pro, profil_pro[col])
         # shortcut: manque en %, qui gonfle les petites stats (1,5 vs 2,5 = 40 %) ; à remplacer par un écart en "nombre de rangs" avec plus de données
         manque = (cible - profil_moi[col]) / cible * 100
-        conseil, tuto = CONSEILS[col]
         resultat.append({"stat": STATS[col], "toi": profil_moi[col], "objectif": cible, "niveau": cible_nom,
-                         "manque": manque, "conseil": conseil, "tuto": tuto})
+                         "manque": manque, "conseil": CONSEILS[col], "tutos": tutos_pour(col, cible_nom)})
     resultat = [p for p in resultat if p["manque"] > 0]  # déjà meilleur que la cible : rien à conseiller
     return sorted(resultat, key=lambda p: p["manque"], reverse=True)[:nombre]
 
@@ -59,7 +56,8 @@ if __name__ == "__main__":
         print(f"\n{numero}. {p['stat']} : {p['toi']:.1f}, objectif {p['objectif']:.1f} "
               f"(niveau {p['niveau']}, il te manque {p['manque']:.0f} %)")
         print(f"   👉 {p['conseil']}")
-        print(f"   🎓 Tuto : {p['tuto']}")
+        for code, titre, chaine, *_ in p["tutos"][2]:
+            print(f"   🎓 Tuto : {titre} ({chaine}) https://www.youtube.com/watch?v={code}")
 
     # Le style du pro : là où tu en es le plus loin, en une phrase
     ecarts = {col: (profil_pro[col] - profil_moi[col]) / profil_pro[col] for col in STATS}

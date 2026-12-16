@@ -21,6 +21,7 @@ from profil import MOYENNES, ecrire, fiches, pourcent, resume
 from pros import EQUIPES, PROS
 from recherche import Indisponible, ReplayRefuse, chercher, envoyer, parties
 from stats import tableau
+from tutos import TUTOS
 
 ROSE, DOUX, BORD, FOND = "#ea4c8f", "#9db5b3", "#23454a", "#0a1c1f"  # les mêmes que dans style.css
 
@@ -230,7 +231,14 @@ def piste(code, unite, dec):
     return f'<div class="piste">{html}</div>'
 
 
-o_stats, o_conseils, o_compare, o_parties = st.tabs(["Stats", "Conseils", "Face aux rangs et au pro", "Parties"])
+def videos(liste):
+    """Les liens vers les tutos. Simples liens et pas de lecteur intégré : YouTube ne reçoit rien tant qu'on ne clique pas."""
+    return "".join(f'<a class="tuto" href="https://www.youtube.com/watch?v={code}" target="_blank" rel="noopener"><b>▶ {titre}</b>'
+                   f'<span>{chaine} · {langue} · {minutes} min{f" · entraînement {pack}" if pack else ""}</span></a>'
+                   for code, titre, chaine, langue, minutes, pack in liste)
+
+
+o_stats, o_conseils, o_compare, o_parties, o_tutos = st.tabs(["Stats", "Conseils", "Face aux rangs et au pro", "Parties", "Tutos"])
 
 # --- Onglet 1 : toutes les stats ---
 with o_stats:
@@ -258,7 +266,7 @@ with o_conseils:
         html += (f'<div class="conseil"><b>{numero}</b><div><h4>{p["stat"]}</h4>'
                  f'<span class="but">{ecrire(p["toi"], "", 1)} en moyenne. Objectif : {ecrire(p["objectif"], "", 1)}, {cible}.</span>'
                  f'{piste(code, "", 1)}'
-                 f'<p>{p["conseil"]}</p><span class="but">À travailler : {p["tuto"]}</span></div></div>')
+                 f'<p>{p["conseil"]}</p>{videos(p["tutos"][2])}</div></div>')
     page(html or f'<p class="note">Rien à signaler : {escape(pseudo)} fait mieux que tous les rangs et que {nom_pro} sur ces stats.</p>')
 
 # --- Onglet 3 : le tableau complet, rang par rang ---
@@ -309,6 +317,14 @@ with o_parties:
                  + (f'<td>{ecrire(part, " %")}</td>' if equipe_utile else "") + f'<td>{ecrire(m["movement.avg_speed"])}</td></tr>')
     page('<div class="defile"><table><thead><tr><th>Résultat</th><th>Match</th><th class="g">Map</th><th>Date</th><th>Score</th><th>Buts</th>'
          '<th>Passes</th><th>Arrêts</th><th>Tirs</th>' + ("<th>Goal part.</th>" if equipe_utile else "") + f"<th>Vitesse</th></tr></thead><tbody>{html}</tbody></table></div>")
+
+# --- Onglet 5 : tous les tutos ---
+with o_tutos:
+    for theme, niveaux in TUTOS.values():
+        st.subheader(theme)
+        page('<div class="duo">' + "".join(f"<div><small>{niveau}</small>{videos(liste)}</div>" for niveau, liste in niveaux.items()) + "</div>")
+    page('<p class="note">Ces vidéos appartiennent à leurs créateurs, elles s\'ouvrent sur YouTube. '
+         'Les codes d\'entraînement se tapent dans le jeu : Entraînement, puis Packs personnalisés.</p>')
 
 # --- Pied de page ---
 st.divider()

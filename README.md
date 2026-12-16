@@ -14,6 +14,7 @@ Coach IA qui analyse des replays de jeu de voiture-football et compare ta façon
 - [x] 6. App web (Streamlit)
 - [x] 7. Modes 1v1 / 2v2 / 3v3, pros sous contrat, une trentaine de stats
 - [x] 8. Estimation du rang par machine learning (scikit-learn), testée sur des joueurs et des matchs jamais vus
+- [x] 9. Tutos vidéo reliés aux conseils, selon le niveau
 
 ## Lancer le projet
 ```bash
