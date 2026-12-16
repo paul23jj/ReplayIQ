@@ -3,7 +3,7 @@
 # La fonction priorites() est aussi utilisée par app.py.
 
 from comparaison import JOUEUR, PRO, STATS, charger, profil_de, profil_des_rangs
-from tutos import tutos_pour
+from tutos import tuto_pour
 
 # Pour chaque stat : le conseil de jeu (les vidéos sont dans tutos.py).
 # Il s'affiche de Or à Grand Champion : on dit quoi faire, sans juger le niveau.
@@ -39,7 +39,7 @@ def priorites(profil_rangs, profil_moi, profil_pro, pro, nombre=3):
         # shortcut: manque en %, qui gonfle les petites stats (1,5 vs 2,5 = 40 %) ; à remplacer par un écart en "nombre de rangs" avec plus de données
         manque = (cible - profil_moi[col]) / cible * 100
         resultat.append({"stat": STATS[col], "toi": profil_moi[col], "objectif": cible, "niveau": cible_nom,
-                         "manque": manque, "conseil": CONSEILS[col], "tutos": tutos_pour(col, cible_nom)})
+                         "manque": manque, "conseil": CONSEILS[col], "tuto": tuto_pour(col, cible_nom)})
     resultat = [p for p in resultat if p["manque"] > 0]  # déjà meilleur que la cible : rien à conseiller
     return sorted(resultat, key=lambda p: p["manque"], reverse=True)[:nombre]
 
@@ -56,8 +56,8 @@ if __name__ == "__main__":
         print(f"\n{numero}. {p['stat']} : {p['toi']:.1f}, objectif {p['objectif']:.1f} "
               f"(niveau {p['niveau']}, il te manque {p['manque']:.0f} %)")
         print(f"   👉 {p['conseil']}")
-        for code, titre, chaine, *_ in p["tutos"][2]:
-            print(f"   🎓 Tuto : {titre} ({chaine}) https://www.youtube.com/watch?v={code}")
+        code, titre, chaine, *_ = p["tuto"]
+        print(f"   🎓 Tuto : {titre} ({chaine}) https://www.youtube.com/watch?v={code}")
 
     # Le style du pro : là où tu en es le plus loin, en une phrase
     ecarts = {col: (profil_pro[col] - profil_moi[col]) / profil_pro[col] for col in STATS}

@@ -1,7 +1,8 @@
 # Fiche de reprise : étape 9, les tutos (16/12/2026)
 
 ## Où on en est
-Chaque conseil de l'app propose une vidéo à regarder, et un onglet « Tutos » les montre toutes : 4 thèmes, 2 niveaux, 8 vidéos.
+Chaque conseil de l'app propose une vidéo à regarder, et un onglet « Tutos » contient toute la bibliothèque :
+40 vidéos (14 en français), 8 catégories avec un filtre, 2 niveaux.
 
 ## Comment ça marche
 1. `conseils.py` trouve les 3 stats à travailler et le rang à viser sur chacune.
@@ -10,7 +11,7 @@ Chaque conseil de l'app propose une vidéo à regarder, et un onglet « Tutos »
 C'est le rang visé **sur cette stat** qui compte, pas le rang du joueur : un Champion lent dans les airs a droit aux bases des aerials.
 
 ## Ajouter ou remplacer une vidéo
-Une ligne dans `tutos.py`. L'identifiant est dans l'adresse YouTube, après `v=`. Ensuite :
+Une ligne dans `TUTOS` (`tutos.py`), dans la bonne catégorie. `PAR_STAT`, juste en dessous, dit quelle vidéo sort dans les conseils. L'identifiant est dans l'adresse YouTube, après `v=`. Ensuite :
 ```
 python tutos.py     # vérifie que chaque vidéo existe encore et vient de la bonne chaîne
 ```

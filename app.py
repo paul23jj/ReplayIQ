@@ -267,7 +267,7 @@ with o_conseils:
         html += (f'<div class="conseil"><b>{numero}</b><div><h4>{p["stat"]}</h4>'
                  f'<span class="but">{ecrire(p["toi"], "", 1)} en moyenne. Objectif : {ecrire(p["objectif"], "", 1)}, {cible}.</span>'
                  f'{piste(code, "", 1)}'
-                 f'<p>{p["conseil"]}</p>{videos(p["tutos"][2])}</div></div>')
+                 f'<p>{p["conseil"]}</p>{videos([p["tuto"]])}</div></div>')
     page(html or f'<p class="note">Rien à signaler : {escape(pseudo)} fait mieux que tous les rangs et que {nom_pro} sur ces stats.</p>')
 
 # --- Onglet 3 : le tableau complet, rang par rang ---
@@ -321,9 +321,11 @@ with o_parties:
 
 # --- Onglet 5 : tous les tutos ---
 with o_tutos:
-    for theme, niveaux in TUTOS.values():
-        st.subheader(theme)
-        page('<div class="duo">' + "".join(f"<div><small>{niveau}</small>{videos(liste)}</div>" for niveau, liste in niveaux.items()) + "</div>")
+    categorie = st.pills("Catégorie", ["Toutes", *TUTOS], default="Toutes")
+    for theme, niveaux in TUTOS.items():
+        if categorie in (theme, "Toutes", None):  # None : on a recliqué sur la pastille active, plus rien n'est choisi
+            st.subheader(theme)
+            page('<div class="duo">' + "".join(f"<div><small>{niveau}</small>{videos(liste)}</div>" for niveau, liste in niveaux.items()) + "</div>")
     page('<p class="note">Ces vidéos appartiennent à leurs créateurs, elles s\'ouvrent sur YouTube. '
          'Les codes d\'entraînement se tapent dans le jeu : Entraînement, puis Packs personnalisés.</p>')
 
