@@ -71,8 +71,9 @@
 .conseil > div { flex: 1; min-width: 0; }
 .conseil h4 { margin: 0 0 5px; padding: 0; font: 600 16px/1.35 var(--marque); letter-spacing: -.4px; color: var(--encre); }
 .conseil .but { color: var(--doux); font-size: 14px; }
-.riq a.tuto { display: block; background: var(--fond); border-radius: 4px; padding: 11px 14px; margin-top: 8px; color: var(--encre); text-decoration: none; }
+.riq a.tuto { display: flex; align-items: center; gap: 14px; background: var(--fond); border-radius: 4px; padding: 10px; margin-top: 8px; color: var(--encre); text-decoration: none; }
 .riq a.tuto:hover, .riq a.tuto:focus-visible { outline: 2px solid var(--joueur); }
+.tuto img { width: 144px; aspect-ratio: 16/9; object-fit: cover; border-radius: 3px; flex: none; background: var(--carte2); }
 .tuto b { display: block; font-weight: 600; }
 .tuto span, .duo small { color: var(--doux); font-size: 13px; }
 .duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
@@ -87,5 +88,5 @@
   .grille { grid-template-columns: 1fr 1fr; gap: 8px; }
   .carte { padding: 12px 13px; } .carte strong { font-size: 18px; }
   .bandeau { padding: 16px; gap: 14px; } .bandeau .qui { flex-basis: 180px; } .bandeau h2 { font-size: 22px; }
-  .bobine { padding: 0 16px; } .conseil { padding: 16px; gap: 12px; } .conseil > b { font-size: 24px; min-width: 24px; }
+  .tuto img { width: 104px; } .bobine { padding: 0 16px; } .conseil { padding: 16px; gap: 12px; } .conseil > b { font-size: 24px; min-width: 24px; }
 }

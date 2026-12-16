@@ -21,4 +21,4 @@ python tutos.py     # vérifie que chaque vidéo existe encore et vient de la bo
 
 ## Pour tester si tu as retenu
 1. Un joueur Grand Champion doit viser « Platine » sur le boost : quel niveau de tuto il reçoit ?
-2. Pourquoi des liens plutôt qu'un lecteur YouTube dans la page ?
+2. Pourquoi une miniature avec un lien plutôt qu'un lecteur YouTube dans la page ?

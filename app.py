@@ -232,9 +232,10 @@ def piste(code, unite, dec):
 
 
 def videos(liste):
-    """Les liens vers les tutos. Simples liens et pas de lecteur intégré : YouTube ne reçoit rien tant qu'on ne clique pas."""
-    return "".join(f'<a class="tuto" href="https://www.youtube.com/watch?v={code}" target="_blank" rel="noopener"><b>▶ {titre}</b>'
-                   f'<span>{chaine} · {langue} · {minutes} min{f" · entraînement {pack}" if pack else ""}</span></a>'
+    """Les liens vers les tutos, avec la miniature chargée depuis YouTube (plus léger qu'un lecteur intégré)."""
+    return "".join(f'<a class="tuto" href="https://www.youtube.com/watch?v={code}" target="_blank" rel="noopener">'
+                   f'<img src="https://i.ytimg.com/vi/{code}/mqdefault.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"><div><b>▶ {titre}</b>'
+                   f'<span>{chaine} · {langue} · {minutes} min{f"<br>Entraînement {pack}" if pack else ""}</span></div></a>'
                    for code, titre, chaine, langue, minutes, pack in liste)
 
 
