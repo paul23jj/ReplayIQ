@@ -18,7 +18,15 @@ DEBUT_REPLAY = b"TAGame.Replay_Soccar_TA"  # présent au début de tout fichier 
 
 
 class Indisponible(Exception):
-    """Ballchasing ne répond pas, ou nous demande de ralentir."""
+    """Ballchasing ne répond pas, ou nous demande de ralentir. La vraie raison va dans les logs (Manage app), pas à l'écran."""
+    def __init__(self, raison):
+        super().__init__(raison)
+        print("Ballchasing indisponible :", raison, flush=True)
+
+
+def raison(reponse):
+    """Le code HTTP, avec une explication pour le cas le plus courant."""
+    return f"code {reponse.status_code}" + (" : clé API absente ou refusée, vérifie les Secrets" if reponse.status_code in (401, 403) else "")
 
 
 class ReplayRefuse(Exception):
@@ -33,10 +41,11 @@ def cle():
 def appel(url, **params):
     try:
         r = requests.get(url, params=params, headers=cle(), timeout=10)
-        r.raise_for_status()  # ici on n'attend pas en cas de code 429 : un visiteur ne doit pas patienter 2 minutes
+        if not r.ok:  # ici on n'attend pas en cas de code 429 : un visiteur ne doit pas patienter 2 minutes
+            raise Indisponible(raison(r))
         return r.json()
     except requests.RequestException as erreur:
-        raise Indisponible from erreur
+        raise Indisponible(type(erreur).__name__) from erreur
 
 
 def chercher(pseudo, mode):
@@ -80,17 +89,17 @@ def envoyer(contenu):
         r = requests.post("https://ballchasing.com/api/v2/upload", params={"visibility": "public"}, headers=cle(),
                           files={"file": ("partie.replay", contenu)}, timeout=30)
         if r.status_code not in (201, 409):  # 409 = déjà envoyé : la réponse donne quand même son identifiant
-            raise Indisponible
+            raise Indisponible(raison(r))
         identifiant = r.json()["id"]
     except requests.RequestException as erreur:
-        raise Indisponible from erreur
+        raise Indisponible(type(erreur).__name__) from erreur
     for _ in range(10):  # ballchasing met quelques secondes à lire le fichier
         replay = appel(f"{API}/{identifiant}")
         if replay["status"] != "pending":
             break
         time.sleep(2)
     else:
-        raise Indisponible
+        raise Indisponible("replay toujours en lecture après 20 s")
     try:
         return lignes_replay(replay, "ajout")
     except KeyError as erreur:  # lecture ratée, ou équipe vide : pas de stats exploitables
