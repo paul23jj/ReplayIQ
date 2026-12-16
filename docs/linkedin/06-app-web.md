@@ -1,28 +1,22 @@
 # Brouillon de post LinkedIn #6 : l'app web
 
-> À relire et adapter. Le mieux : une courte vidéo (20 s) où tu changes de joueur ou de pro dans l'app
-> (enregistrement d'écran avec Win+G). Si tu mets l'app en ligne, ajoute le lien.
+> À relire et adapter avec tes mots. Le mieux : une courte vidéo (20 s) où tu changes de joueur ou de pro
+> dans l'app (enregistrement d'écran avec Win+G).
 
 ---
 
-🌐 ReplayIQ, étape 6 : mon coach IA a maintenant sa propre app.
+Mon projet ReplayIQ est en ligne : https://replayiq.streamlit.app
 
-En partant des bases de Python, j'ai construit toute la chaîne :
-1️⃣ récupération des replays via une API (ballchasing.com)
-2️⃣ nettoyage et calcul des stats avec pandas
-3️⃣ graphiques de progression avec matplotlib
-4️⃣ comparaison aux rangs (Or → Grand Champion) et aux pros
-5️⃣ conseils automatiques, avec un tuto pour chaque point faible
-6️⃣ une app web avec Streamlit : on choisit un joueur et un pro, et on obtient son niveau estimé et ses 3 priorités
+Tu choisis un joueur et un pro, et l'app te montre à quel rang correspond son jeu et les 3 points à bosser en premier.
 
-Test de cohérence : un joueur Or est estimé Or, un Grand Champion est estimé Grand Champion ✅
+Derrière, il y a 1 200 parties classées 3v3, récupérées avec l'API de ballchasing.com, nettoyées avec pandas et affichées avec Streamlit. J'ai commencé ce projet avec les bases de Python.
 
-Ce que j'en retiens : découper un gros projet en petites étapes qui marchent, et ranger son code en fonctions pour pouvoir le réutiliser (le script devient une app sans tout réécrire).
+Est-ce que l'estimation est fiable ? J'ai vérifié sur 364 joueurs : elle tombe sur le bon rang dans 44 % des cas, et à un rang près dans 82 % des cas. Pas mal avec seulement 4 stats, mais elle se trompe souvent sur les joueurs Platine. C'est ce que je veux améliorer ensuite.
 
-Prochaines étapes : plus de données, la mise en ligne, et une vraie bibliothèque de tutos.
+Ce que j'ai appris en route : un code qui marche sur 60 parties peut planter sur 1 200 (des joueurs sans pseudo, par exemple), et il faut se méfier de toutes les données qui viennent d'Internet, même d'un simple pseudo.
 
-Je cherche un stage dans la data / l'IA : si le projet vous parle, mon DM est ouvert 🙌
+Je cherche un stage dans la data / l'IA. Si le projet vous parle, écrivez-moi en message privé.
 
-🔗 github.com/paul23jj/ReplayIQ
+Le code : https://github.com/paul23jj/ReplayIQ
 
-#Python #Streamlit #DataScience #IA #Esport #Stage #ProjetEtudiant
+#Python #Streamlit #DataScience #Esport #Stage

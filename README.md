@@ -2,6 +2,8 @@
 
 Coach IA qui analyse des replays de jeu de voiture-football et compare ta façon de jouer à celle des pros, pour t'aider à monter en rang.
 
+**Essayer l'app : [replayiq.streamlit.app](https://replayiq.streamlit.app)**
+
 ## Avancement
 - [x] 0. Installation
 - [x] 1. Récupérer les replays via l'API [ballchasing.com](https://ballchasing.com/doc/api)
