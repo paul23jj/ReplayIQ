@@ -12,6 +12,7 @@ Coach IA qui analyse des replays de jeu de voiture-football et compare ta façon
 - [x] 4. Comparaison au rang / aux pros
 - [x] 5. Conseils automatiques
 - [x] 6. App web (Streamlit)
+- [x] 7. Modes 1v1 / 2v2 / 3v3, pros sous contrat, une trentaine de stats
 
 ## Lancer le projet
 ```bash
@@ -28,6 +29,7 @@ streamlit run app.py            # l'app web : tout ça dans ton navigateur
 ```
 
 ## Aperçu
+![L'app : les stats d'un joueur, comparées aux rangs et à un pro](docs/img/app.png)
 ![Comparaison aux rangs et à un pro](docs/img/comparaison.png)
 ![Progression d'un joueur match après match](docs/img/progression.png)
 ![Moyennes en victoire vs en défaite](docs/img/victoire_defaite.png)

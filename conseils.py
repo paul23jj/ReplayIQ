@@ -43,6 +43,7 @@ def priorites(profil_rangs, profil_moi, profil_pro, pro, nombre=3):
         conseil, tuto = CONSEILS[col]
         resultat.append({"stat": STATS[col], "toi": profil_moi[col], "objectif": cible, "niveau": cible_nom,
                          "manque": manque, "conseil": conseil, "tuto": tuto})
+    resultat = [p for p in resultat if p["manque"] > 0]  # déjà meilleur que la cible : rien à conseiller
     return sorted(resultat, key=lambda p: p["manque"], reverse=True)[:nombre]
 
 

@@ -1,11 +1,22 @@
-# Thème de l'app : mêmes couleurs que les graphiques (orange = pro, bleu = toi)
+# Identité ReplayIQ : fond pétrole, encre crème, un seul accent rose. Le reste du style est dans style.css.
 [theme]
-base = "light"
-primaryColor = "#f47230"
-backgroundColor = "#fbfaf7"
-secondaryBackgroundColor = "#f0ede6"
-textColor = "#191919"
+base = "dark"
+primaryColor = "#ea4c8f"
+backgroundColor = "#0a1c1f"
+secondaryBackgroundColor = "#11292c"
+textColor = "#f3ead7"
+borderColor = "#23454a"
+linkColor = "#f28bb6"
 font = "sans serif"
+headingFont = "Unbounded"
+
+[[theme.fontFaces]]  # typo libre (licence dans static/Unbounded-OFL.txt), hébergée ici : rien n'est envoyé à Google
+family = "Unbounded"
+url = "app/static/Unbounded.ttf"
+weight = "200 900"
+
+[server]
+enableStaticServing = true  # rend le dossier static/ accessible à la page
 
 [client]
 toolbarMode = "minimal"  # cache le menu développeur de Streamlit pour les visiteurs

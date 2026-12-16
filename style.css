@@ -1,0 +1,84 @@
+/* ReplayIQ - identité visuelle
+   L'idée : un replay, ça se lit sur une barre de lecture. Chaque stat est une piste graduée avec les rangs.
+   Rose = le joueur (le curseur de lecture). Losange crème = le pro. Jamais l'inverse. */
+:root {
+  --fond: #0a1c1f; --carte: #11292c; --carte2: #17353a; --bord: #23454a; --piste: #2d555b;
+  --encre: #f3ead7; --doux: #9db5b3; --joueur: #ea4c8f; --pro: #f3ead7;
+  --bien: #6fd6a4; --mal: #ffab6b; --marque: "Unbounded", "Arial Black", sans-serif;
+}
+.block-container { max-width: 1120px; padding-top: 2.2rem; }
+.riq, .riq * { box-sizing: border-box; }
+.riq { color: var(--encre); font-variant-numeric: tabular-nums; }
+.riq p { margin: 0; }
+
+/* En-tête : le logo, un bouton lecture dans un Q */
+.marque { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding-bottom: 6px; }
+.marque img { display: block; }
+.marque b { font: 800 25px/1 var(--marque); letter-spacing: -.8px; }
+.marque span { color: var(--doux); font-size: 14px; flex: 1 1 260px; }
+
+/* Bandeau du joueur : posé sur la barre de lecture de ses parties */
+.bandeau { background: var(--carte); border-radius: 4px 4px 0 0; padding: 22px 24px 20px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.bandeau .qui { flex: 1 1 250px; min-width: 0; }
+.bandeau h2 { margin: 0; padding: 0; font: 800 25px/1.2 var(--marque); letter-spacing: -1px; color: var(--encre); overflow-wrap: anywhere; }
+.bandeau .sous { color: var(--doux); font-size: 14px; margin-top: 6px; }
+.chiffre { min-width: 88px; }
+.chiffre small, .carte small { display: block; color: var(--doux); font-size: 13px; }
+.chiffre strong { font: 600 18px/1.6 var(--marque); letter-spacing: -.5px; }
+/* La bobine : une case par partie, pleine = victoire, basse = défaite */
+.bobine { display: flex; align-items: flex-end; gap: 2px; height: 26px; background: var(--carte); padding: 0 24px; border-bottom: 3px solid var(--joueur); }
+.bobine i { flex: 1 1 0; min-width: 2px; height: 7px; background: var(--piste); }
+.bobine i.v { height: 20px; background: var(--joueur); }
+.bobine i:hover { background: var(--encre); }
+.legende { display: flex; justify-content: space-between; gap: 12px; color: var(--doux); font-size: 12.5px; padding-top: 6px; }
+
+/* Cartes de stats avec leur piste */
+.grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.carte { background: var(--carte); border-radius: 4px; padding: 15px 17px 14px; }
+.carte strong { display: block; font: 600 23px/1.5 var(--marque); letter-spacing: -.8px; }
+.carte em { font-style: normal; font-size: 13px; color: var(--doux); }
+.bien { color: var(--bien) !important; } .mal { color: var(--mal) !important; }
+.piste { position: relative; height: 34px; margin: 4px 7px 2px; }
+.piste::before { content: ""; position: absolute; left: -7px; right: -7px; top: 18px; height: 4px; background: var(--piste); }
+.piste s { position: absolute; top: 12px; width: 4px; height: 16px; margin-left: -2px; box-shadow: 0 0 0 2px var(--carte); }
+.piste u { position: absolute; top: 14.500px; width: 11px; height: 11px; margin-left: -5.500px; background: var(--pro); transform: rotate(45deg); box-shadow: 0 0 0 2px var(--carte); }
+.piste b { position: absolute; top: 2px; width: 3px; height: 30px; margin-left: -1.500px; background: var(--joueur); box-shadow: 0 0 0 2px var(--carte); }
+.piste b::before { content: ""; position: absolute; top: -2px; left: -5px; border: 6.500px solid transparent; border-top: 9px solid var(--joueur); border-bottom: 0; }
+.cles { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--doux); font-size: 13px; align-items: center; }
+.cles span { display: inline-flex; align-items: center; gap: 7px; }
+.cles s { width: 4px; height: 14px; } .cles u { width: 9px; height: 9px; background: var(--pro); transform: rotate(45deg); }
+.cles b { border: 6px solid transparent; border-top: 9px solid var(--joueur); border-bottom: 0; }
+
+/* Tableaux */
+.defile { overflow-x: auto; border-radius: 4px; background: var(--carte); }
+.riq table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 0; }
+.riq th { color: var(--doux); font-weight: 600; font-size: 13px; background: var(--carte2); }
+.riq th, .riq td { padding: 9px 12px; text-align: right; border: 0; border-bottom: 1px solid var(--bord); white-space: nowrap; }
+.riq tr:last-child td { border-bottom: 0; }
+.riq th:first-child, .riq td:first-child, .riq .g { text-align: left; }
+.riq tbody tr:hover { background: var(--carte2); }
+.riq td.moi { font-weight: 700; box-shadow: inset 3px 0 var(--joueur); }
+.riq td.pro { font-weight: 700; box-shadow: inset 3px 0 var(--pro); }
+.riq td.proche { background: #43283c; }
+.riq th img { display: block; margin: 0 0 3px auto; }
+.res { font-weight: 700; } .res::before { content: ""; display: inline-block; width: 5px; margin-right: 9px; vertical-align: -2px; }
+.res.v::before { height: 16px; background: var(--joueur); } .res.d::before { height: 6px; background: var(--doux); }
+.res.d { color: var(--doux); }
+
+/* Conseils */
+.conseil { display: flex; gap: 20px; background: var(--carte); border-radius: 4px; padding: 20px 22px; margin-bottom: 10px; }
+.conseil > b { font: 800 34px/1 var(--marque); color: var(--joueur); min-width: 34px; }
+.conseil > div { flex: 1; min-width: 0; }
+.conseil h4 { margin: 0 0 5px; padding: 0; font: 600 16px/1.35 var(--marque); letter-spacing: -.4px; color: var(--encre); }
+.conseil .but { color: var(--doux); font-size: 14px; }
+.conseil p { margin: 8px 0 5px; line-height: 1.5; max-width: 70ch; }
+.note { color: var(--doux); font-size: 13px; line-height: 1.5; }
+.note a { color: #f28bb6; }
+
+/* Téléphone */
+@media (max-width: 640px) {
+  .grille { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .carte { padding: 12px 13px; } .carte strong { font-size: 18px; }
+  .bandeau { padding: 16px; gap: 14px; } .bandeau .qui { flex-basis: 180px; } .bandeau h2 { font-size: 22px; }
+  .bobine { padding: 0 16px; } .conseil { padding: 16px; gap: 12px; } .conseil > b { font-size: 24px; min-width: 24px; }
+}

@@ -24,6 +24,7 @@ STATS = {
 }
 
 df = pd.read_csv("data/stats.csv", parse_dates=["date"])
+df = df[df["mode"] == "3v3"]
 joueur = JOUEUR or df["joueur"].value_counts().index[0]
 DOSSIER.mkdir(parents=True, exist_ok=True)
 
@@ -53,7 +54,6 @@ for ax, (col, titre) in zip(axes.flat, STATS.items()):
     ax.set_title(f"{titre}   (moyenne {moyenne:.0f}, en pointillés)", loc="left")
 for ax in axes[1]:
     ax.set_xlabel("Match n°")
-    ax.set_xticks(list(x))
 fig.suptitle(f"Progression de {joueur} sur {len(matchs)} matchs   (● victoire  ○ défaite)",
              x=0.01, ha="left", color=TEXTE, fontsize=13)
 fig.tight_layout()

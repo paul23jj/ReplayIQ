@@ -24,12 +24,14 @@ STATS = {
 }
 
 
-def charger():
-    """Lit le tableau de stats et sépare les joueurs des rangs de référence et les pros."""
+def charger(mode="3v3"):
+    """Lit le tableau de stats et sépare : tous les non-pros, ceux des rangs de référence, et les pros sous contrat.
+    On ne mélange jamais les modes : les stats de 1v1 et de 3v3 n'ont rien à voir."""
     df = pd.read_csv("data/stats.csv")
+    df = df[df["mode"] == mode]
     rangs = df[df["groupe"].str[0].str.isdigit() & ~df["pro"]]  # groupes "1-or", "2-platine"... sans les pros
-    pros = df[df["pro"]]
-    return df, rangs, pros
+    pros = df[df["groupe"] == "pros"]  # les joueurs de pros.py
+    return df[~df["pro"]], rangs, pros
 
 
 def profil_des_rangs(rangs):

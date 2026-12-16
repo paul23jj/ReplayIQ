@@ -13,20 +13,23 @@ from pathlib import Path
 import requests
 from dotenv import load_dotenv
 
+from pros import PROS
+
 API = "https://ballchasing.com/api"
 DOSSIER = Path("data/raw")  # un sous-dossier par groupe (ignoré par Git)
-NB_REPLAYS = 200            # combien de replays récents par groupe (200 = le max d'une page de l'API)
+NB_REPLAYS = 100            # combien de replays récents par rang et par mode (200 max : une page de l'API)
+NB_PAR_PRO = 10             # et par pro sous contrat et par mode (liste dans pros.py)
 
-# Chaque groupe = un dossier + les filtres de recherche ballchasing
-CLASSE = {"playlist": "ranked-standard"}  # 3v3 classé partout, pour comparer ce qui est comparable
-GROUPES = {
-    "moi": {"uploader": "me"},
-    "pros": {**CLASSE, "pro": "true"},  # parties classées où joue au moins un pro
-    "1-or": {**CLASSE, "min-rank": "gold-1", "max-rank": "gold-3"},
-    "2-platine": {**CLASSE, "min-rank": "platinum-1", "max-rank": "platinum-3"},
-    "3-diamant": {**CLASSE, "min-rank": "diamond-1", "max-rank": "diamond-3"},
-    "4-champion": {**CLASSE, "min-rank": "champion-1", "max-rank": "champion-3"},
-    "5-grand-champion": {**CLASSE, "min-rank": "grand-champion-1", "max-rank": "grand-champion-3"},
+# Les modes classés : nom affiché -> nom de la playlist chez ballchasing
+MODES = {"3v3": "ranked-standard", "2v2": "ranked-doubles", "1v1": "ranked-duels"}
+
+# Chaque rang = un dossier + les filtres de recherche ballchasing
+RANGS = {
+    "1-or": {"min-rank": "gold-1", "max-rank": "gold-3"},
+    "2-platine": {"min-rank": "platinum-1", "max-rank": "platinum-3"},
+    "3-diamant": {"min-rank": "diamond-1", "max-rank": "diamond-3"},
+    "4-champion": {"min-rank": "champion-1", "max-rank": "champion-3"},
+    "5-grand-champion": {"min-rank": "grand-champion-1", "max-rank": "grand-champion-3"},
 }
 
 # 1. Lire la clé API dans le fichier .env (jamais écrite dans le code)
@@ -42,12 +45,14 @@ session.headers["Authorization"] = cle
 
 def appel(url, **params):
     """GET sur l'API. Si on va trop vite (code 429), on attend et on réessaie au lieu de planter."""
+    attente_min = 5  # l'API répond parfois "attends 0 s" : on attend quand même, de plus en plus longtemps
     while True:
         r = session.get(url, params=params)
         if r.status_code != 429:
             r.raise_for_status()  # stoppe le script si une autre erreur arrive
             return r.json()
-        attente = int(r.headers.get("Retry-After", 60))
+        attente = max(int(r.headers.get("Retry-After", 60)), attente_min)
+        attente_min = min(attente_min * 2, 120)
         print(f"  … limite de l'API atteinte, pause de {attente} s")
         time.sleep(attente)
 
@@ -61,9 +66,17 @@ moi = reponse.json()
 print(f"Connecté en tant que {moi['name']} ({moi['type']})")
 
 # 3. Pour chaque groupe : chercher les replays, puis télécharger le détail de chacun
-for groupe, filtres in GROUPES.items():
-    replays = appel(API + "/replays", **filtres, count=NB_REPLAYS, **{"sort-by": "replay-date"})["list"]
-    print(f"\n[{groupe}] {len(replays)} replays")
+# La liste de toutes les recherches à faire : (dossier, nom affiché, filtres, nombre de replays)
+recherches = [("moi", "moi", {"uploader": "me"}, 200)]  # mes parties, tous modes confondus
+for mode, playlist in MODES.items():
+    for rang, filtres in RANGS.items():
+        recherches.append((rang, f"{rang} {mode}", {**filtres, "playlist": playlist}, NB_REPLAYS))
+    for compte, (pseudo, equipe) in PROS.items():  # un pro = une recherche sur son compte
+        recherches.append(("pros", f"{pseudo}, {equipe} {mode}", {"player-id": compte, "playlist": playlist}, NB_PAR_PRO))
+
+for groupe, nom, filtres, nombre in recherches:
+    replays = appel(API + "/replays", **filtres, count=nombre, **{"sort-by": "replay-date"})["list"]
+    print(f"\n[{nom}] {len(replays)} replays")
     if not replays and groupe == "moi":
         print("  Aucun replay à toi sur ballchasing : sauvegarde et upload tes parties (voir docs/reprise)")
 

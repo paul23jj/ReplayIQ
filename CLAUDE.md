@@ -15,9 +15,12 @@ Coach IA pour Rocket League : analyse les replays d'un joueur et génère des co
 3. Graphiques de progression  ✅ (graphiques.py → docs/img/)
 4. Comparaison au rang / aux pros  ✅ (comparaison.py ; main.py télécharge les groupes de référence)
 5. Conseils automatiques  ✅ (conseils.py, règles par stat)
-6. App web  ✅ (app.py, Streamlit) - suite possible : mise en ligne, plus de données, tutos
+6. App web  ✅ (app.py, Streamlit) en ligne sur replayiq.streamlit.app
+7. 3 modes, pros sous contrat (pros.py), stats détaillées (profil.py), identité visuelle (style.css, icones.py)  ✅
+8. À faire : modèle de machine learning pour estimer le rang (à battre : 44 % en 3v3, 32 % en 1v1, 27 % en 2v2), tutos
 
 ## Règles de travail
+- Toujours utiliser le skill `ponytail` : le charger au début de chaque session, avant de toucher au code.
 - Petites étapes, code commenté en français.
 - À chaque jalon : une fiche de reprise (docs/reprise/) et un brouillon de post LinkedIn.
 - La clé API ballchasing va dans un fichier .env, jamais dans le code ni sur GitHub.

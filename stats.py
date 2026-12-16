@@ -6,22 +6,51 @@ from pathlib import Path
 
 import pandas as pd
 
+from pros import PROS
+
+MODES = {"ranked-standard": "3v3", "ranked-doubles": "2v2", "ranked-duels": "1v1"}
+RANGS_FR = {"Gold": "Or", "Platinum": "Platine", "Diamond": "Diamant", "Silver": "Argent"}  # les autres restent en anglais
+
+
+def rang_fr(joueur):
+    """{"name": "Gold II Division 3"} -> "Or II". Vide si ballchasing ne connaît pas le rang du joueur."""
+    nom = (joueur.get("rank") or {}).get("name", "").split(" Division")[0]
+    for anglais, francais in RANGS_FR.items():
+        nom = nom.replace(anglais, francais)
+    return nom
+
+
 # 1. Une ligne par joueur et par replay
 lignes = []
 for fichier in Path("data/raw").glob("*/*.json"):  # data/raw/<groupe>/<replay>.json
     replay = json.loads(fichier.read_text(encoding="utf-8"))
+    mode = MODES.get(replay.get("playlist_id"))
+    if not mode:  # partie non classée (casual, tournoi, privée...) : on ne la mélange pas avec le reste
+        continue
     pros = replay.get("joueurs_pros", [])
     buts = {c: replay[c]["stats"]["core"]["goals"] for c in ("blue", "orange")}
     for couleur, adverse in (("blue", "orange"), ("orange", "blue")):
         for joueur in replay[couleur]["players"]:
             if "name" not in joueur or "stats" not in joueur:  # joueur sans pseudo ou sans stats (rare) : on saute
                 continue
+            compte = f"{joueur['id'].get('platform')}:{joueur['id'].get('id')}"
+            if joueur["id"].get("player_number"):  # écran partagé : l'invité joue sur le même compte, on le sépare
+                compte += f"#{joueur['id']['player_number']}"
+            pseudo, structure = PROS.get(compte, (joueur["name"], ""))  # pseudo officiel, même s'il joue sous un autre nom
+            if fichier.parent.name == "pros" and not structure:  # dans ces parties, seul le pro nous intéresse
+                continue
             lignes.append({
                 "replay": replay["id"],
                 "groupe": fichier.parent.name,  # nom du sous-dossier : moi, pros, 1-or...
-                "pro": joueur["name"] in pros,
+                "pro": bool(structure) or joueur["name"] in pros,  # sous contrat, ou marqué pro par ballchasing
+                "mode": mode,
                 "date": replay["date"],
-                "joueur": joueur["name"],
+                "map": replay.get("map_name", ""),
+                "joueur": pseudo,
+                "compte": compte,  # identifiant unique : deux joueurs peuvent avoir le même pseudo
+                "rang": rang_fr(joueur),
+                "buts_equipe": buts[couleur],
+                "buts_adverses": buts[adverse],
                 "equipe": couleur,
                 "victoire": buts[couleur] > buts[adverse],
                 "stats": joueur["stats"],  # dictionnaire imbriqué : on l'aplatit juste après
