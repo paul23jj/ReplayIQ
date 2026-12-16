@@ -52,7 +52,7 @@ def resume_comptes(lignes):
 # --- En-tête et réglages (tout ce qui est en dessous suit ces 3 choix) ---
 entete = st.empty()
 c1, c2, c3, c4 = st.columns([1.2, 1.7, 2, 1.7])
-mode = c1.segmented_control("Mode compétitif", ["1v1", "2v2", "3v3"], default="3v3", required=True)
+mode = c1.segmented_control("Mode compétitif", ["1v1", "2v2", "3v3"], default="2v2", required=True)
 df, rangs, pros, par_rang = donnees(mode, Path("data/stats.csv").stat().st_mtime)
 
 nb_parties = len(set(rangs["replay"]) | set(pros["replay"]))
@@ -127,7 +127,7 @@ equipe = f"{PROS[joueur][1]} · " if joueur in PROS else ""
 page(f"""<div class="bandeau">{badge(rang or estime, 72)}
 <div class="qui"><h2>{escape(pseudo)}</h2>
 <p class="sous">{equipe}{escape(rang) if rang else f"Rang inconnu, joue comme un {estime}"} · dernière partie le {date_fr(lignes["date"].iloc[0])}</p></div>
-<div class="chiffre"><small>Parties</small><strong>{len(lignes)}</strong></div>
+<div class="chiffre"><small>Parties analysées</small><strong>{len(lignes)}</strong></div>
 <div class="chiffre"><small>Victoires</small><strong>{ecrire(victoires / len(lignes) * 100, " %")}</strong></div>
 <div class="chiffre"><small>Bilan</small><strong>{victoires}V {len(lignes) - victoires}D</strong></div>
 <div class="chiffre"><small>Niveau estimé</small><strong>{estime}</strong></div></div>

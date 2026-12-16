@@ -13,6 +13,7 @@ from pathlib import Path
 import requests
 from dotenv import load_dotenv
 
+from comparaison import MON_COMPTE
 from pros import PROS
 
 API = "https://ballchasing.com/api"
@@ -67,7 +68,7 @@ print(f"Connecté en tant que {moi['name']} ({moi['type']})")
 
 # 3. Pour chaque groupe : chercher les replays, puis télécharger le détail de chacun
 # La liste de toutes les recherches à faire : (dossier, nom affiché, filtres, nombre de replays)
-recherches = [("moi", "moi", {"uploader": "me"}, 200)]  # mes parties, tous modes confondus
+recherches = [("moi", "moi", {"player-id": MON_COMPTE}, 200)]  # mes parties, même uploadées par un autre joueur
 for mode, playlist in MODES.items():
     for rang, filtres in RANGS.items():
         recherches.append((rang, f"{rang} {mode}", {**filtres, "playlist": playlist}, NB_REPLAYS))

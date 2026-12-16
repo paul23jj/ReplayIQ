@@ -11,7 +11,8 @@ import pandas as pd
 # est lu comme une formule de maths et fait planter le graphique.
 plt.rcParams["text.parse_math"] = False
 
-JOUEUR = "Raølitø"   # ton pseudo ; s'il n'est pas dans les replays, on prend un joueur de démo
+JOUEUR = "Raolito_"   # ton pseudo ; s'il n'est pas dans les replays, on prend un joueur de démo
+MON_COMPTE = "epic:096f4a286bd64d6aa890ad6e9c65bc17"  # ton compte : lui ne change pas, même si tu changes de pseudo
 PRO = None           # le pro auquel tu veux ressembler ; None = le pro le plus présent
 BLEU, ORANGE, GRIS, TEXTE = "#257de0", "#f47230", "#9c9c9c", "#191919"
 

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from comparaison import JOUEUR, MON_COMPTE
 from pros import PROS
 
 MODES = {"ranked-standard": "3v3", "ranked-doubles": "2v2", "ranked-duels": "1v1"}
@@ -42,6 +43,10 @@ def lignes_replay(replay, groupe):
                 continue
             compte = numero_compte(joueur)
             pseudo, structure = PROS.get(compte, (joueur["name"], ""))  # pseudo officiel, même s'il joue sous un autre nom
+            if compte == MON_COMPTE:
+                if replay["date"] < "2025":  # mes vieilles parties ne reflètent plus mon niveau
+                    continue
+                pseudo = JOUEUR
             if groupe == "pros" and not structure:  # dans ces parties, seul le pro nous intéresse
                 continue
             lignes.append({
