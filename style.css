@@ -6,7 +6,10 @@
   --encre: #f3ead7; --doux: #9db5b3; --joueur: #ea4c8f; --pro: #f3ead7;
   --bien: #6fd6a4; --mal: #ffab6b; --marque: "Unbounded", "Arial Black", sans-serif;
 }
-.block-container { max-width: 1120px; padding-top: 2.2rem; }
+/* 4.6rem : en ligne, Streamlit pose sa barre (« Share », 3.75rem de haut) par-dessus la page. Invisible en local. */
+.block-container { max-width: 1120px; padding-top: 4.6rem; }
+[data-testid="InputInstructions"] { display: none; }  /* le compteur « 7/40 » recouvrait le champ de recherche */
+[data-testid="stButtonGroup"] button { min-height: 40px; }  /* même hauteur que les champs à côté */
 .riq, .riq * { box-sizing: border-box; }
 .riq { color: var(--encre); font-variant-numeric: tabular-nums; }
 .riq p { margin: 0; }

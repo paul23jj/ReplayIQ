@@ -140,7 +140,7 @@ def nom_joueur(compte):
 
 
 # Recherche en direct : on remplace la liste d'exemples par les comptes trouvés sur ballchasing
-pseudo_cherche = c2.text_input("Cherche ton pseudo", max_chars=40, placeholder="Ton pseudo en jeu").strip()
+pseudo_cherche = c2.text_input("Cherche ton pseudo", max_chars=40, placeholder="Ton pseudo, puis Entrée").strip()
 trouves, message = {}, ""
 if len(pseudo_cherche) >= 2:
     try:
