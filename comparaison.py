@@ -11,7 +11,7 @@ import pandas as pd
 # est lu comme une formule de maths et fait planter le graphique.
 plt.rcParams["text.parse_math"] = False
 
-JOUEUR = "Raélité"   # ton pseudo ; s'il n'est pas dans les replays, on prend un joueur de démo
+JOUEUR = "Raølitø"   # ton pseudo ; s'il n'est pas dans les replays, on prend un joueur de démo
 PRO = None           # le pro auquel tu veux ressembler ; None = le pro le plus présent
 BLEU, ORANGE, GRIS, TEXTE = "#257de0", "#f47230", "#9c9c9c", "#191919"
 

@@ -1,0 +1,71 @@
+# ReplayIQ - Chercher n'importe quel joueur en direct sur ballchasing (utilisé par app.py)
+# Limite : on ne trouve que les joueurs présents dans au moins un replay public, uploadé par eux ou par un autre.
+
+import os
+import time
+from collections import Counter
+
+import requests
+from dotenv import load_dotenv
+
+from stats import MODES, lignes_replay, numero_compte, tableau
+
+API = "https://ballchasing.com/api/replays"
+# shortcut: 10 parties par joueur et un seul quota ballchasing pour tous les visiteurs (~1 000 appels/h, soit ~90 recherches/h),
+# à remplacer par une base de données si l'app a beaucoup de visiteurs
+NB_PARTIES = 10
+
+
+class Indisponible(Exception):
+    """Ballchasing ne répond pas, ou nous demande de ralentir."""
+
+
+def appel(url, **params):
+    load_dotenv()  # sur ton PC : le fichier .env ; en ligne : les "Secrets" de Streamlit Cloud
+    try:
+        r = requests.get(url, params=params, headers={"Authorization": os.getenv("BALLCHASING_API_KEY", "")}, timeout=10)
+        r.raise_for_status()  # ici on n'attend pas en cas de code 429 : un visiteur ne doit pas patienter 2 minutes
+        return r.json()
+    except requests.RequestException as erreur:
+        raise Indisponible from erreur
+
+
+def chercher(pseudo, mode):
+    """Les comptes qui portent ce pseudo : {compte: (pseudo, [identifiants de ses parties récentes])}."""
+    playlist = next(p for p, m in MODES.items() if m == mode)
+    nom = pseudo.replace('"', "").strip()
+    for demande in (f'"{nom}"', nom):  # entre guillemets = pseudo exact ; sinon, les pseudos qui le contiennent
+        replays = appel(API, **{"player-name": demande, "playlist": playlist, "count": 200, "sort-by": "replay-date"})["list"]
+        if trouves := comptes_trouves(replays, nom):
+            break
+    return trouves
+
+
+def comptes_trouves(replays, nom):
+    trouves = {}
+    for r in replays:
+        # Sécurité : la clé API est la mienne, donc elle voit aussi mes replays privés. On ne montre que les publics.
+        if r.get("visibility") != "public":
+            continue
+        for joueur in r["blue"].get("players", []) + r["orange"].get("players", []):
+            if nom.lower() in joueur.get("name", "").lower() and joueur.get("id"):
+                trouves.setdefault(numero_compte(joueur), (joueur["name"], []))[1].append(r["id"])
+    # D'abord le pseudo exact, puis ceux qui ont le plus de parties
+    return dict(sorted(trouves.items(), key=lambda t: (t[1][0].lower() != nom.lower(), -len(t[1][1]))))
+
+
+def parties(compte, identifiants):
+    """Les dernières parties d'un compte, au même format que stats.csv."""
+    lignes = []
+    for i in identifiants[:NB_PARTIES]:
+        lignes += [l for l in lignes_replay(appel(f"{API}/{i}"), "recherche") if l["compte"] == compte]
+        time.sleep(0.5)  # 2 appels/s max pour un compte gratuit
+    return tableau(lignes)
+
+
+if __name__ == "__main__":
+    def partie(i, nom, visible="public"):
+        return {"id": i, "visibility": visible, "orange": {}, "blue": {"players": [{"name": nom, "id": {"platform": "steam", "id": nom}}]}}
+    t = comptes_trouves([partie("a", "zenith"), partie("b", "zenith"), partie("c", "Zen"), partie("d", "zen", "private")], "zen")
+    assert list(t) == ["steam:Zen", "steam:zenith"] and t["steam:zenith"][1] == ["a", "b"]
+    print("recherche.py : tests OK")

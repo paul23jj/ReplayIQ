@@ -16,6 +16,7 @@ from conseils import priorites
 from icones import BADGES, LOGO, badge
 from profil import MOYENNES, ecrire, fiches, pourcent, resume
 from pros import EQUIPES, PROS
+from recherche import Indisponible, chercher, parties
 
 ROSE, DOUX, BORD, FOND = "#ea4c8f", "#9db5b3", "#23454a", "#0a1c1f"  # les mêmes que dans style.css
 
@@ -36,9 +37,21 @@ def donnees(mode, date_modif):
     return joueurs, rangs, pros, par_rang
 
 
+# Les recherches sont gardées 1 h : deux visiteurs qui cherchent le même joueur ne coûtent qu'une fois
+chercher = st.cache_data(ttl=3600, max_entries=500, show_spinner="Recherche sur ballchasing…")(chercher)
+parties = st.cache_data(ttl=3600, max_entries=200, show_spinner="Analyse de ses dernières parties…")(parties)
+
+
+def resume_comptes(lignes):
+    """Une ligne par compte : son pseudo, son nombre de parties et son dernier rang connu."""
+    return lignes.sort_values("date").groupby("compte").agg(
+        pseudo=("joueur", "last"), parties=("replay", "nunique"),
+        rang=("rang", "last")).fillna({"rang": ""})  # "last" saute les cases vides : c'est le dernier rang CONNU
+
+
 # --- En-tête et réglages (tout ce qui est en dessous suit ces 3 choix) ---
 entete = st.empty()
-c1, c2, c3 = st.columns([1.1, 2, 2])
+c1, c2, c3, c4 = st.columns([1.2, 1.7, 2, 1.7])
 mode = c1.segmented_control("Mode compétitif", ["1v1", "2v2", "3v3"], default="3v3", required=True)
 df, rangs, pros, par_rang = donnees(mode, Path("data/stats.csv").stat().st_mtime)
 
@@ -49,9 +62,7 @@ with entete:
 
 # On choisit un COMPTE et pas un pseudo : deux joueurs peuvent avoir le même pseudo
 toutes = pd.concat([df, pros])
-infos = toutes.sort_values("date").groupby("compte").agg(
-    pseudo=("joueur", "last"), parties=("replay", "nunique"),
-    rang=("rang", "last")).fillna({"rang": ""})  # "last" saute les cases vides : c'est le dernier rang CONNU
+infos = resume_comptes(toutes)
 est_pro = infos.index.isin(pros["compte"])
 amateurs = infos[~est_pro].sort_values("parties", ascending=False)
 moi = list(amateurs.index[amateurs["pseudo"] == JOUEUR])
@@ -64,9 +75,36 @@ def nom_joueur(compte):
     return f"{i['pseudo']} · {PROS[compte][1] if compte in PROS else i['rang'] or 'rang inconnu'} · {i['parties']} parties"
 
 
-joueur = c2.selectbox("Joueur (tape pour chercher)", choix + choix_pros, format_func=nom_joueur)
-pro = c3.selectbox("Comparer au pro", choix_pros, format_func=lambda c: f"{PROS[c][0]} · {PROS[c][1]}",
+# Recherche en direct : on remplace la liste d'exemples par les comptes trouvés sur ballchasing
+pseudo_cherche = c2.text_input("Cherche ton pseudo", max_chars=40, placeholder="Ton pseudo en jeu").strip()
+trouves, message = {}, ""
+if len(pseudo_cherche) >= 2:
+    try:
+        trouves = chercher(pseudo_cherche, mode)
+        message = "" if trouves else (
+            f"Aucune partie classée en {mode} trouvée pour « {escape(pseudo_cherche)} ». Essaie un autre mode, ou uploade tes replays "
+            'sur <a href="https://ballchasing.com/upload" target="_blank">ballchasing.com</a> en visibilité publique. '
+            "En attendant, voici un joueur d'exemple.")
+    except Indisponible:
+        message = "La recherche est saturée pour le moment, réessaie dans quelques minutes. En attendant, voici un joueur d'exemple."
+
+if trouves:
+    joueur = c3.selectbox("Compte trouvé", list(trouves), format_func=lambda c: f"{trouves[c][0]} · {c.split(':')[0]} · vu dans {len(trouves[c][1])} parties")
+else:
+    joueur = c3.selectbox("Ou un joueur d'exemple", choix + choix_pros, format_func=nom_joueur)
+pro = c4.selectbox("Comparer au pro", choix_pros, format_func=lambda c: f"{PROS[c][0]} · {PROS[c][1]}",
                    help="Les joueurs des 24 équipes du Kick-Off RLCS 2027.")
+
+if trouves:
+    try:
+        toutes = pd.concat([toutes, parties(joueur, trouves[joueur][1])]).drop_duplicates(["replay", "compte"])
+    except Indisponible:
+        message = "Ballchasing limite les demandes en ce moment : réessaie dans quelques minutes."
+    infos = resume_comptes(toutes)
+if message:
+    page(f'<p class="note alerte">{message}</p>')
+if joueur not in infos.index:  # trouvé, mais ses parties n'ont pas pu être lues
+    st.stop()
 
 lignes = toutes[toutes["compte"] == joueur].sort_values("date", ascending=False)
 lignes_pro = pros[pros["compte"] == pro]

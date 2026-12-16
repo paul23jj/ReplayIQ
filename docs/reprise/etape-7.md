@@ -11,6 +11,7 @@
 | `main.py` | Télécharge les parties, par mode, par rang et par pro |
 | `stats.py` | Transforme les replays en tableau (`data/stats.csv`) |
 | `profil.py` | Calcule toutes les stats d'un joueur, d'un rang ou d'un pro |
+| `recherche.py` | Cherche un joueur en direct sur ballchasing (ses 10 dernières parties) |
 | `icones.py` | Le logo et les badges de rang (dessins à nous) |
 | `style.css` | Les couleurs et la mise en page |
 | `app.py` | Assemble le tout |
@@ -21,6 +22,12 @@ python main.py      # long : ballchasing limite le nombre d'appels, le script at
 python stats.py
 streamlit run app.py
 ```
+
+## La recherche en direct
+- Elle a besoin de la clé API en ligne : Streamlit Cloud > Manage app > Settings > **Secrets**, avec la ligne
+  `BALLCHASING_API_KEY = "ta clé"`. Jamais dans le code ni sur GitHub.
+- Elle ne trouve que les joueurs présents dans au moins un replay **public** sur ballchasing.
+- Tous les visiteurs partagent le même quota (environ 90 recherches par heure). Les résultats sont gardés 1 h.
 
 ## Les notions à retenir
 - **Identifier par compte, pas par pseudo** : plein de gens s'appellent « zen ». Le compte, lui, est unique.
