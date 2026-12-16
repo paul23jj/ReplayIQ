@@ -44,7 +44,7 @@ streamlit run app.py
 
 ## Ce qui reste faible
 Le « niveau estimé » tombe sur le bon rang dans 44 % des cas en 3v3, 33 % en 1v1 et 24 % en 2v2.
-Prochaine étape : un vrai modèle de machine learning (scikit-learn), comparé à ces chiffres.
+C'est réglé à l'étape 8, avec un vrai modèle de machine learning : voir `etape-8.md`.
 
 ## Pour tester si tu as retenu
 1. Pourquoi on ne compare jamais un joueur de 1v1 aux moyennes du 3v3 ?

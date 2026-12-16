@@ -58,13 +58,6 @@ def bilan(profil_rangs, profil_moi, profil_pro, pro):
     return pd.DataFrame(lignes).set_index("stat")
 
 
-def niveau_estime(tableau, profil_rangs):
-    """Le rang qui revient le plus souvent dans la colonne "niveau".
-    En cas d'égalité, on garde le plus bas (mode() trierait par ordre alphabétique : "Champion" avant "Or")."""
-    ordre = list(profil_rangs.index)  # du plus bas au plus haut
-    return min(tableau["niveau"].mode(), key=ordre.index)
-
-
 def graphique(profil_rangs, profil_moi, profil_pro, joueur, pro):
     """Où le joueur se situe sur l'échelle des rangs, stat par stat."""
     fig, axes = plt.subplots(2, 2, figsize=(10, 6))
@@ -90,6 +83,8 @@ def graphique(profil_rangs, profil_moi, profil_pro, joueur, pro):
 
 # Ce bloc ne s'exécute que si on lance CE fichier (pas quand un autre fichier l'importe)
 if __name__ == "__main__":
+    from modele import entrainer, estimer
+
     df, rangs, pros = charger()
     pro = PRO or pros["joueur"].value_counts().index[0]
     if JOUEUR not in set(df["joueur"]):
@@ -100,7 +95,7 @@ if __name__ == "__main__":
     tableau = bilan(profil_rangs, profil_moi, profil_pro, pro)
     print(f"=== {JOUEUR} ({(df['joueur'] == JOUEUR).sum()} matchs) comparé aux rangs et à {pro} ===")
     print(tableau.to_string(), "\n")
-    print(f"Niveau estimé : {niveau_estime(tableau, profil_rangs)}")
+    print(f"Niveau estimé : {estimer(entrainer(rangs), df[df['joueur'] == JOUEUR])}")
     pire = tableau["écart au pro"].str.rstrip(" %").astype(int).idxmin()
     print(f"Plus gros écart avec {pro} : {pire}")
 

@@ -12,10 +12,11 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from comparaison import JOUEUR, bilan, charger, niveau_estime, profil_des_rangs
+from comparaison import JOUEUR, charger, profil_des_rangs
 from comparaison import STATS as STATS_CONSEILS
 from conseils import priorites
 from icones import BADGES, LOGO, badge
+from modele import entrainer, estimer
 from profil import MOYENNES, ecrire, fiches, pourcent, resume
 from pros import EQUIPES, PROS
 from recherche import Indisponible, ReplayRefuse, chercher, envoyer, parties
@@ -38,6 +39,11 @@ def donnees(mode, date_modif):
     joueurs, rangs, pros = charger(mode)
     par_rang = {groupe[2:].replace("-", " ").title(): resume(lignes) for groupe, lignes in rangs.groupby("groupe")}
     return joueurs, rangs, pros, par_rang
+
+
+@st.cache_resource  # le modèle de machine learning est entraîné une seule fois par mode
+def modele_du_mode(mode, date_modif):
+    return entrainer(donnees(mode, date_modif)[1])
 
 
 # Les recherches sont gardées 1 h : deux visiteurs qui cherchent le même joueur ne coûtent qu'une fois
@@ -175,7 +181,7 @@ pseudo, rang, nom_pro = infos.loc[joueur, "pseudo"], infos.loc[joueur, "rang"], 
 
 profil_rangs = profil_des_rangs(rangs)
 profil_moi, profil_pro = lignes[list(STATS_CONSEILS)].mean(), lignes_pro[list(STATS_CONSEILS)].mean()
-estime = niveau_estime(bilan(profil_rangs, profil_moi, profil_pro, nom_pro), profil_rangs)
+estime = estimer(modele_du_mode(mode, Path("data/stats.csv").stat().st_mtime), lignes)
 
 # Le rang de référence : le vrai rang du joueur ("Diamant II" -> "Diamant"), sinon le rang estimé
 rang_base = next((r for r in par_rang if rang == r or rang.rpartition(" ")[0] == r), None)
