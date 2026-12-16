@@ -2,7 +2,7 @@
 
 ## Où on en est
 - L'app a 3 modes (1v1, 2v2, 3v3), une trentaine de stats, les vrais rangs et notre propre design.
-- Données : 4 711 parties classées. Pros : les 72 joueurs des 24 équipes du Kick-Off RLCS 2027.
+- Données : 4 518 parties classées. Pros : les 72 joueurs des 24 équipes du Kick-Off RLCS 2027.
 
 ## Qui fait quoi
 | Fichier | Rôle |
@@ -29,7 +29,13 @@ streamlit run app.py
 - Elle ne trouve que les joueurs présents dans au moins un replay **public** sur ballchasing.
 - Tous les visiteurs partagent le même quota (environ 90 recherches par heure). Les résultats sont gardés 1 h.
 
+## Le bouton « Ajoute tes replays »
+- L'app envoie les fichiers à ballchasing (`envoyer()` dans `recherche.py`), puis lit les stats qu'il renvoie.
+- Les replays deviennent publics, sur ton compte ballchasing. Limites : 10 fichiers à la fois, 60 par heure pour tout le site.
+
 ## Les notions à retenir
+- **Même partie, deux fichiers** : si deux joueurs uploadent le même match, il a deux `id` mais un seul `match_guid`.
+  C'est lui qu'on utilise, sinon 231 parties comptaient double.
 - **Identifier par compte, pas par pseudo** : plein de gens s'appellent « zen ». Le compte, lui, est unique.
 - **Goal participation = (buts + passes) / buts de l'équipe.** On divise les totaux, on ne fait pas la moyenne
   des % de chaque match : sinon une victoire 1-0 pèserait autant qu'une victoire 8-0.
@@ -37,7 +43,7 @@ streamlit run app.py
 - **Code 429** : l'API dit « trop de demandes ». On attend, de plus en plus longtemps, puis on réessaie.
 
 ## Ce qui reste faible
-Le « niveau estimé » tombe sur le bon rang dans 44 % des cas en 3v3, 32 % en 1v1 et 27 % en 2v2.
+Le « niveau estimé » tombe sur le bon rang dans 44 % des cas en 3v3, 33 % en 1v1 et 24 % en 2v2.
 Prochaine étape : un vrai modèle de machine learning (scikit-learn), comparé à ces chiffres.
 
 ## Pour tester si tu as retenu

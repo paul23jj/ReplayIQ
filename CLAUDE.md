@@ -17,7 +17,7 @@ Coach IA pour Rocket League : analyse les replays d'un joueur et génère des co
 5. Conseils automatiques  ✅ (conseils.py, règles par stat)
 6. App web  ✅ (app.py, Streamlit) en ligne sur replayiq.streamlit.app
 7. 3 modes, pros sous contrat (pros.py), stats détaillées (profil.py), identité visuelle (style.css, icones.py)  ✅
-8. À faire : modèle de machine learning pour estimer le rang (à battre : 44 % en 3v3, 32 % en 1v1, 27 % en 2v2), tutos
+8. À faire : modèle de machine learning pour estimer le rang (à battre : 44 % en 3v3, 33 % en 1v1, 24 % en 2v2), tutos
 
 ## Règles de travail
 - Toujours utiliser le skill `ponytail` : le charger au début de chaque session, avant de toucher au code.

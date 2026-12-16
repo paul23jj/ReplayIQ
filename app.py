@@ -3,6 +3,8 @@
 # Streamlit relance ce fichier de haut en bas à chaque clic.
 # Les calculs sont dans profil.py et comparaison.py, les badges dans icones.py, le style dans style.css.
 
+import time
+from collections import deque
 from html import escape  # sécurité : tout texte venu de ballchasing (pseudo, map) passe par escape()
 from pathlib import Path
 
@@ -16,7 +18,8 @@ from conseils import priorites
 from icones import BADGES, LOGO, badge
 from profil import MOYENNES, ecrire, fiches, pourcent, resume
 from pros import EQUIPES, PROS
-from recherche import Indisponible, chercher, parties
+from recherche import Indisponible, ReplayRefuse, chercher, envoyer, parties
+from stats import tableau
 
 ROSE, DOUX, BORD, FOND = "#ea4c8f", "#9db5b3", "#23454a", "#0a1c1f"  # les mêmes que dans style.css
 
@@ -42,6 +45,49 @@ chercher = st.cache_data(ttl=3600, max_entries=500, show_spinner="Recherche sur 
 parties = st.cache_data(ttl=3600, max_entries=200, show_spinner="Analyse de ses dernières parties…")(parties)
 
 
+@st.cache_resource
+def envois():
+    """L'heure des derniers envois, partagée entre tous les visiteurs : ils utilisent tous ma clé."""
+    return deque()
+
+
+MAX_FICHIERS, MAX_PAR_HEURE = 10, 60
+
+
+def ajouter(fichiers):
+    """Envoie les replays à ballchasing et garde leurs lignes pour la visite en cours."""
+    lignes, refus, barre = [], [], st.progress(0.0, "Envoi des replays…")
+    for n, fichier in enumerate(fichiers[:MAX_FICHIERS], start=1):
+        while envois() and envois()[0] < time.time() - 3600:
+            envois().popleft()
+        if len(envois()) >= MAX_PAR_HEURE:
+            refus.append("Trop d'envois sur le site cette heure-ci : réessaie un peu plus tard.")
+            break
+        try:
+            envois().append(time.time())
+            nouvelles = envoyer(fichier.getvalue())
+            lignes += nouvelles
+            if not nouvelles:
+                refus.append(f"{fichier.name} : ce n'est pas une partie classée en 1v1, 2v2 ou 3v3.")
+        except ReplayRefuse:
+            refus.append(f"{fichier.name} : fichier illisible.")
+        except Indisponible:
+            refus.append(f"{fichier.name} : ballchasing ne répond pas, réessaie dans quelques minutes.")
+        barre.progress(n / min(len(fichiers), MAX_FICHIERS), "Envoi des replays…")
+    barre.empty()
+    if len(fichiers) > MAX_FICHIERS:
+        refus.append(f"Seuls les {MAX_FICHIERS} premiers fichiers ont été pris : renvoie les autres ensuite.")
+    if lignes:
+        # drop_duplicates : le même replay envoyé deux fois ne compte qu'une fois
+        st.session_state.ajouts = pd.concat([st.session_state.get("ajouts"), tableau(lignes)]).drop_duplicates(["replay", "compte"])
+        chercher.clear()  # sinon la recherche resterait 1 h sans voir ces nouvelles parties
+        modes = tableau(lignes).groupby("mode")["replay"].nunique()
+        st.success("Parties ajoutées : " + ", ".join(f"{nb} en {m}" for m, nb in modes.items())
+                   + ". Choisis ce mode, puis ton pseudo dans la liste.")
+    if refus:
+        st.text("\n".join(refus))  # st.text : un nom de fichier n'est jamais lu comme du HTML ou du Markdown
+
+
 def resume_comptes(lignes):
     """Une ligne par compte : son pseudo, son nombre de parties et son dernier rang connu."""
     return lignes.sort_values("date").groupby("compte").agg(
@@ -60,8 +106,19 @@ with entete:
     page(f'<div class="marque">{LOGO}<b>ReplayIQ</b><span>Revois ton jeu, rang par rang. '
          f'{ecrire(nb_parties)} parties classées en {mode}, de Or aux pros sous contrat.</span></div>')
 
+with st.expander("Ajoute tes replays"), st.form("ajout", clear_on_submit=True, border=False):
+    fichiers = st.file_uploader(f"Tes fichiers .replay ({MAX_FICHIERS} à la fois)", type="replay", accept_multiple_files=True, max_upload_size=10)
+    page('<p class="note">Tu les trouves sur ton PC dans Documents / My Games / Rocket League / TAGame, dossier Demos ou DemosEpic. '
+         'En jeu, pense à sauvegarder le replay avant de quitter le match.<br>'
+         'Tes replays seront <b>publics</b> sur ballchasing.com, avec le pseudo de tous les joueurs de la partie.</p>')
+    if st.form_submit_button("Publier et analyser", type="primary") and fichiers:
+        ajouter(fichiers)
+
 # On choisit un COMPTE et pas un pseudo : deux joueurs peuvent avoir le même pseudo
 toutes = pd.concat([df, pros])
+ajouts = st.session_state.get("ajouts")
+ajouts = ajouts[ajouts["mode"] == mode] if ajouts is not None else toutes.iloc[:0]
+toutes = pd.concat([toutes, ajouts]).drop_duplicates(["replay", "compte"])
 infos = resume_comptes(toutes)
 est_pro = infos.index.isin(pros["compte"])
 amateurs = infos[~est_pro].sort_values("parties", ascending=False)
@@ -82,8 +139,7 @@ if len(pseudo_cherche) >= 2:
     try:
         trouves = chercher(pseudo_cherche, mode)
         message = "" if trouves else (
-            f"Aucune partie classée en {mode} trouvée pour « {escape(pseudo_cherche)} ». Essaie un autre mode, ou uploade tes replays "
-            'sur <a href="https://ballchasing.com/upload" target="_blank">ballchasing.com</a> en visibilité publique. '
+            f"Aucune partie classée en {mode} trouvée pour « {escape(pseudo_cherche)} ». Essaie un autre mode, ou clique sur « Ajoute tes replays ». "
             "En attendant, voici un joueur d'exemple.")
     except Indisponible:
         message = "La recherche est saturée pour le moment, réessaie dans quelques minutes. En attendant, voici un joueur d'exemple."
@@ -91,7 +147,13 @@ if len(pseudo_cherche) >= 2:
 if trouves:
     joueur = c3.selectbox("Compte trouvé", list(trouves), format_func=lambda c: f"{trouves[c][0]} · {c.split(':')[0]} · vu dans {len(trouves[c][1])} parties")
 else:
-    joueur = c3.selectbox("Ou un joueur d'exemple", choix + choix_pros, format_func=nom_joueur)
+    # Les joueurs des replays ajoutés d'abord : celui qu'on retrouve dans le plus de parties est sûrement le visiteur
+    ajoutes = list(ajouts["compte"].value_counts().index)
+    ajoutes.sort(key=lambda c: infos.loc[c, "pseudo"].lower() != pseudo_cherche.lower())
+    if ajoutes:
+        message = ""
+    joueur = c3.selectbox("Choisis ton pseudo" if ajoutes else "Ou un joueur d'exemple",
+                          list(dict.fromkeys(ajoutes + choix + choix_pros)), format_func=nom_joueur)
 pro = c4.selectbox("Comparer au pro", choix_pros, format_func=lambda c: f"{PROS[c][0]} · {PROS[c][1]}",
                    help="Les joueurs des 24 équipes du Kick-Off RLCS 2027.")
 

@@ -50,7 +50,7 @@ def lignes_replay(replay, groupe):
             if groupe == "pros" and not structure:  # dans ces parties, seul le pro nous intéresse
                 continue
             lignes.append({
-                "replay": replay["id"],
+                "replay": replay["match_guid"],  # la partie, pas le fichier : deux joueurs peuvent uploader la même
                 "groupe": groupe,  # moi, pros, 1-or...
                 "pro": bool(structure) or joueur["name"] in pros,  # sous contrat, ou marqué pro par ballchasing
                 "mode": mode,
@@ -71,8 +71,12 @@ def lignes_replay(replay, groupe):
 def tableau(lignes):
     """json_normalize transforme {"core": {"goals": 3}} en une colonne "core.goals"."""
     df = pd.json_normalize(lignes)
+    if df.empty:
+        return df
     df.columns = [c.removeprefix("stats.") for c in df.columns]
-    return df
+    # Partie uploadée deux fois : on garde la copie avec le plus de buts (l'autre joueur a pu quitter avant la fin)
+    ordre = (df["buts_equipe"] + df["buts_adverses"]).sort_values(ascending=False, kind="stable").index
+    return df.loc[ordre].drop_duplicates(["groupe", "replay", "compte"]).sort_index()
 
 
 # Ce bloc ne s'exécute que si on lance CE fichier (pas quand recherche.py l'importe)
