@@ -1,6 +1,7 @@
 # ReplayIQ - Étapes 1 et 4 : télécharger les replays depuis ballchasing.com
 # Mes replays + des replays de référence (par rang, et de pros) pour comparer.
 # Lancer : python main.py        (ou le bouton ▶ de PyCharm)
+#          python main.py moi    -> seulement mes parties (quelques secondes)
 # Doc de l'API : https://ballchasing.com/doc/api
 
 import json
@@ -74,6 +75,9 @@ for mode, playlist in MODES.items():
         recherches.append((rang, f"{rang} {mode}", {**filtres, "playlist": playlist}, NB_REPLAYS))
     for compte, (pseudo, equipe) in PROS.items():  # un pro = une recherche sur son compte
         recherches.append(("pros", f"{pseudo}, {equipe} {mode}", {"player-id": compte, "playlist": playlist}, NB_PAR_PRO))
+
+if "moi" in sys.argv:
+    recherches = recherches[:1]
 
 for groupe, nom, filtres, nombre in recherches:
     replays = appel(API + "/replays", **filtres, count=nombre, **{"sort-by": "replay-date"})["list"]

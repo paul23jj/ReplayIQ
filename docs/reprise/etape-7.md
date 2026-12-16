@@ -18,6 +18,7 @@
 
 ## Mettre les données à jour
 ```
+python main.py moi  # rapide : seulement tes parties (puis stats.py)
 python main.py      # long : ballchasing limite le nombre d'appels, le script attend tout seul
 python stats.py
 streamlit run app.py
